@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docent · 4BB H5 Maten omrekenen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--roze:#E924D5;--paars:#5E0696;--cyaan:#45EDFF;--bg:#FBF7FE;--lijn:#E6D8F2;--tekst:#2A0A46;--zacht:#6B5A80;--goed:#16965A;--fout:#E21E2D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tekst);font-family:'Montserrat','Segoe UI',Arial,sans-serif;font-size:16px}
+header{background:var(--paars);color:#fff;padding:14px 20px;border-bottom:5px solid var(--roze);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header .r{margin-left:auto}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px}
+.kaart{background:#fff;border:2px solid var(--lijn);border-radius:16px;padding:20px;margin-bottom:16px}
+input,select,button{font-family:inherit;font-size:15px}
+input,select{border:2px solid var(--lijn);border-radius:10px;padding:9px 12px}
+button{border:0;border-radius:22px;padding:9px 18px;font-weight:700;cursor:pointer;background:var(--roze);color:#fff}
+button.licht{background:#F1E6FA;color:var(--paars)}
+.rij{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--lijn);text-align:left;white-space:nowrap}
+th{color:var(--paars);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+tr.klik{cursor:pointer} tr.klik:hover{background:#F8F0FD}
+.pil{display:inline-block;padding:2px 10px;border-radius:10px;font-weight:700;font-size:13px}
+.Laag{background:#eaf8f1;color:var(--goed)} .Gemiddeld{background:#fff4d6;color:#9a6a00} .Hoog{background:#fdeced;color:var(--fout)}
+pre{white-space:pre-wrap;background:#F1E6FA;border-radius:12px;padding:14px;font-size:14px}
+.melding{font-weight:600;margin-top:8px}
+.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tegel{border:2px solid var(--lijn);border-radius:14px;padding:12px 14px;background:#fff}
+button.wis{background:#fff;color:var(--fout);border:2px solid var(--fout);padding:5px 12px;font-size:13px}
+button.wis:hover{background:#fdeced}
+button.wis:disabled{opacity:.4;cursor:default}
+td.vink,th.vink{width:34px;text-align:center} input[type=checkbox]{width:18px;height:18px;accent-color:var(--paars);cursor:pointer}
+.tegel .k{font-size:13px;color:var(--zacht);font-weight:600}.tegel .w{font-size:24px;font-weight:800;color:var(--paars)}
+.analyse-knoppen{display:flex;gap:6px;flex-wrap:wrap}
+.gokknop{border:0;cursor:pointer;font-family:inherit}
+.gok-tabel td{vertical-align:top;white-space:normal}
+.soort{border:2px solid var(--paars);background:#fff;color:var(--paars);border-radius:20px;padding:6px 14px;font-weight:700;cursor:pointer}
+.soort.aan{background:var(--paars);color:#fff}
+.balk{display:inline-block;height:10px;border-radius:5px;background:var(--goed);vertical-align:middle;margin-right:6px}
+.balk-wrap{display:inline-block;width:90px;height:10px;border-radius:5px;background:#fdeced;vertical-align:middle;margin-right:6px;overflow:hidden}
+.balk-wrap .balk{margin:0}
+.foutpil{display:inline-block;background:#fdeced;color:var(--fout);border-radius:10px;padding:2px 8px;margin:2px 4px 2px 0;font-size:13px;font-weight:600;white-space:normal}
+.antw{font-family:'Courier New',monospace;font-size:13px;background:#F1E6FA;border-radius:6px;padding:2px 6px;display:inline-block;margin:2px 0;white-space:pre-wrap;word-break:break-word}
+.antw.goed{background:#eaf8f1}
+.vtekst{font-size:13px;color:var(--zacht);white-space:normal;max-width:340px}
+.lln{border-top:1px solid var(--lijn);padding:10px 0}
+.lln b{color:var(--paars)}
+td.wrap{white-space:normal}
+</style>
+</head>
+<body>
+<header><h1>Resultaten · 4BB H5 Maten omrekenen</h1><span class="r" id="wie"></span></header>
+<div class="wrap">
+  <div class="kaart" id="login">
+    <h2 style="margin-top:0;color:var(--paars)">Inloggen als docent</h2>
+    <p>Eerste keer? Vul je e-mailadres en een nieuw wachtwoord in en klik op <b>Account aanmaken</b>.<br>Daarna log je altijd in met <b>Inloggen</b>.</p>
+    <div class="rij"><label for="mail" style="min-width:90px">E-mail</label><input id="mail" type="email" autocomplete="username" style="width:280px"></div>
+    <div class="rij"><label for="ww" style="min-width:90px">Wachtwoord</label><input id="ww" type="password" autocomplete="current-password" style="width:280px"></div>
+    <div class="rij"><button id="inlog">Inloggen</button><button class="licht" id="maak">Account aanmaken (eerste keer)</button><button class="licht" id="vergeten">Wachtwoord vergeten</button></div>
+    <div class="melding" id="lmelding"></div>
+    <p style="font-size:13px;color:var(--zacht)">Alleen e-mailadressen die als docent zijn toegevoegd, kunnen de resultaten zien.</p>
+  </div>
+  <div id="dash" hidden>
+    <div class="tegels" id="tegels"></div>
+    <div class="kaart" style="margin-top:16px">
+      <div class="rij">
+        <label for="fModule">App</label><select id="fModule"><option value="">Alle apps</option></select>
+        <label for="fKlas">Klas</label><select id="fKlas"><option value="">Alle klassen</option></select>
+        <label for="fNaam">Zoek</label><input id="fNaam" placeholder="naam leerling">
+        <button class="licht" id="ververs">Vernieuwen</button>
+        <button class="licht" id="csv">Kopieer als tabel (Excel)</button>
+        <button class="licht" id="wijzig">Wachtwoord wijzigen</button>
+        <button class="licht" id="uit">Uitloggen</button>
+      </div>
+      <div id="wwVak" hidden style="background:#F1E6FA;border-radius:12px;padding:12px 14px;margin:8px 0">
+        <b>Kies een nieuw wachtwoord</b> (minstens 8 tekens)
+        <div class="rij"><input id="nieuwWw" type="password" autocomplete="new-password" style="width:240px"><input id="nieuwWw2" type="password" autocomplete="new-password" placeholder="nog een keer" style="width:240px"><button id="wwOpslaan">Opslaan</button></div>
+        <div class="melding" id="wwMelding"></div>
+      </div>
+      <div class="melding" id="dmelding"></div>
+      <div class="tw"><table><thead><tr><th>Datum</th><th>Leerling</th><th>Klas</th><th>Cijfer</th><th>Score</th><th>Gokkans</th><th>Tip</th><th></th></tr></thead><tbody id="rijen"></tbody></table></div>
+    </div>
+    <div class="kaart" id="foutKaart"><h3 style="margin-top:0;color:var(--paars)">Wat gaat er mis?</h3>
+      <p style="margin-top:0">Per vraag zie je hoeveel leerlingen hem in één keer goed hadden, welke fouten ze maakten en wat ze precies invulden.<br>De moeilijkste vragen staan bovenaan. Klik op <b>Bekijk</b> voor de antwoorden per leerling.</p>
+      <div class="rij"><div class="analyse-knoppen"><button class="soort aan" data-soort="opdr">Opdrachten</button><button class="soort" data-soort="toets">Oefentoets</button></div>
+        <label for="aKlas">Klas</label><select id="aKlas"><option value="">Alle klassen</option></select>
+        <label for="aSort">Volgorde</label><select id="aSort"><option value="moeilijk">Moeilijkste eerst</option><option value="volg">Zoals in de app</option></select></div>
+      <div class="tw"><table><thead><tr><th>Vraag</th><th>Gemaakt door</th><th>In één keer goed</th><th>Nog niet goed</th><th>Gem. pogingen</th><th>Meest gemaakte fouten</th><th></th></tr></thead><tbody id="aRijen"></tbody></table></div>
+    </div>
+    <div class="kaart" id="foutDetail" hidden><h3 style="margin-top:0;color:var(--paars)" id="fdTitel"></h3><div id="fdInhoud"></div></div>
+    <div class="kaart"><h3 style="margin-top:0;color:var(--paars)">Codes en voortgang van leerlingen</h3>
+      <p style="margin-top:0">Is een leerling zijn code kwijt? Zoek hem hier op.<br>Wil je leerlingen verwijderen? Vink ze aan en klik op <b>Verwijder geselecteerde</b>.<br>Dan verdwijnen hun voortgang en hun resultaten in deze app. Dit kun je niet ongedaan maken.</p>
+      <div class="rij"><label for="vZoek">Zoek</label><input id="vZoek" placeholder="naam of klas"><button class="licht" id="vVervers">Vernieuwen</button><button class="wis" id="vWis" disabled>Verwijder geselecteerde</button></div>
+      <div class="melding" id="vMelding"></div>
+      <div class="tw"><table><thead><tr><th class="vink"><input type="checkbox" id="vAlles" aria-label="Alle zichtbare leerlingen selecteren"></th><th>Leerling</th><th>Klas</th><th>Code</th><th>Opdrachten af</th><th>Laatst gewerkt</th><th></th></tr></thead><tbody id="vRijen"></tbody></table></div>
+    </div>
+    <div class="kaart" id="detail" hidden><h3 style="margin-top:0;color:var(--paars)" id="dTitel"></h3><pre id="dTekst"></pre></div>
+  </div>
+</div>
+<script>
+window.APP_CONFIG = {
+ "SUPABASE_URL": "https://grmimckwtuczevvgeflc.supabase.co",
+ "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdybWltY2t3dHVjemV2dmdlZmxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MDcyNzUsImV4cCI6MjEwOTE4MzI3NX0.Ox4XWDxRc8LsstmJtEaT1COkHJQr_BTGw6dWjI6PpGc",
+ "TABEL": "resultaten",
+ "MODULE": "4BB H5 Maten omrekenen"
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cfg = window.APP_CONFIG || {};
+let db = null, data = [];
+if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY){ $('#lmelding').textContent = 'Supabase is nog niet ingesteld. Vul eerst config.js in.'; $('#inlog').disabled = true; }
+else db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+async function start(){
+  if (!db) return;
+  const {data: {session}} = await db.auth.getSession();
+  if (session){
+    const {data: rij} = await db.from('docenten').select('email').maybeSingle();
+    if (!rij){ $('#lmelding').style.color = 'var(--fout)'; $('#lmelding').textContent = 'Je bent ingelogd als ' + session.user.email + ', maar dit adres staat niet in de lijst met docenten.'; await db.auth.signOut(); return; }
+    $('#login').hidden = true; $('#dash').hidden = false; $('#wie').textContent = session.user.email; laad(); laadVoortgang();
+  }
+}
+$('#inlog').onclick = async () => {
+  $('#lmelding').textContent = 'Bezig…';
+  const {error} = await db.auth.signInWithPassword({email: $('#mail').value.trim(), password: $('#ww').value});
+  if (error){ $('#lmelding').style.color = 'var(--fout)'; $('#lmelding').textContent = 'Inloggen mislukt. Controleer je e-mail en wachtwoord.'; return; }
+  $('#lmelding').textContent = ''; start();
+};
+$('#ww').addEventListener('keydown', e => { if (e.key === 'Enter') $('#inlog').click(); });
+const terugUrl = location.href.split('#')[0].split('?')[0];
+$('#maak').onclick = async () => {
+  const m = $('#lmelding'); const email = $('#mail').value.trim(), ww = $('#ww').value;
+  if (!email || ww.length < 8){ m.style.color = 'var(--fout)'; m.textContent = 'Vul je e-mailadres in en kies een wachtwoord van minstens 8 tekens.'; return; }
+  m.style.color = ''; m.textContent = 'Bezig…';
+  const {data, error} = await db.auth.signUp({email, password: ww, options: {emailRedirectTo: terugUrl}});
+  if (error){ m.style.color = 'var(--fout)'; m.textContent = 'Account aanmaken lukte niet: ' + error.message; return; }
+  if (data.session){ m.textContent = ''; start(); return; }
+  m.style.color = 'var(--goed)'; m.textContent = 'Account aangemaakt. Je krijgt een e-mail: klik op de link daarin. Kom daarna terug en log in.';
+};
+$('#vergeten').onclick = async () => {
+  const m = $('#lmelding'); const email = $('#mail').value.trim();
+  if (!email){ m.style.color = 'var(--fout)'; m.textContent = 'Vul eerst je e-mailadres in.'; return; }
+  const {error} = await db.auth.resetPasswordForEmail(email, {redirectTo: terugUrl});
+  m.style.color = error ? 'var(--fout)' : 'var(--goed)'; m.textContent = error ? 'Dat lukte niet: ' + error.message : 'Je krijgt een e-mail met een link om een nieuw wachtwoord te kiezen.';
+};
+db && db.auth.onAuthStateChange(async (ev) => {
+  if (ev === 'PASSWORD_RECOVERY'){
+    const nieuw = document.createElement('div'); nieuw.className = 'kaart';
+    nieuw.innerHTML = '<h3 style="margin-top:0;color:var(--paars)">Kies een nieuw wachtwoord</h3><div class="rij"><input id="nww" type="password" autocomplete="new-password" style="width:280px" placeholder="minstens 8 tekens"><button id="nwwOk">Opslaan</button></div><div class="melding" id="nwwM"></div>';
+    document.querySelector('.wrap').prepend(nieuw);
+    $('#nwwOk').onclick = async () => { const {error} = await db.auth.updateUser({password: $('#nww').value}); $('#nwwM').textContent = error ? 'Lukte niet: ' + error.message : 'Wachtwoord opgeslagen.'; };
+  }
+});
+$('#uit').onclick = async () => { await db.auth.signOut(); location.reload(); };
+$('#wijzig').onclick = () => { $('#wwVak').hidden = !$('#wwVak').hidden; if (!$('#wwVak').hidden) $('#nieuwWw').focus(); };
+$('#wwOpslaan').onclick = async () => {
+  const a = $('#nieuwWw').value, b = $('#nieuwWw2').value, m = $('#wwMelding');
+  if (a.length < 8){ m.style.color = 'var(--fout)'; m.textContent = 'Kies minstens 8 tekens.'; return; }
+  if (a !== b){ m.style.color = 'var(--fout)'; m.textContent = 'De twee wachtwoorden zijn niet hetzelfde.'; return; }
+  const {error} = await db.auth.updateUser({password: a});
+  if (error){ m.style.color = 'var(--fout)'; m.textContent = 'Dat lukte niet: ' + error.message; return; }
+  m.style.color = 'var(--goed)'; m.textContent = 'Je nieuwe wachtwoord is opgeslagen. Gebruik dit voortaan om in te loggen.';
+  $('#nieuwWw').value = ''; $('#nieuwWw2').value = '';
+};
+$('#ververs').onclick = laad;
+$('#fKlas').onchange = toon; $('#fModule').onchange = () => { toon(); toonVoortgang(); }; $('#fNaam').oninput = toon;
+
+async function laad(){
+  $('#dmelding').textContent = 'Resultaten laden…';
+  const {data: d, error} = await db.from(cfg.TABEL || 'resultaten').select('*').order('created_at', {ascending: false}).limit(2000);
+  if (error){ $('#dmelding').textContent = 'Laden mislukt: ' + error.message; return; }
+  data = d; $('#dmelding').textContent = '';
+  const modules = [...new Set(d.map(r => r.module || OUDE_APP).concat(vData.map(moduleVan)))].sort();
+  const ms = $('#fModule'); const mh = ms.value || (modules.includes(cfg.MODULE) && modules.length > 1 ? cfg.MODULE : '');
+  ms.innerHTML = '<option value="">Alle apps</option>' + modules.map(m => `<option ${m === mh ? 'selected' : ''}>${esc(m)}</option>`).join('');
+  ms.closest('.rij') && (ms.style.display = modules.length > 1 ? '' : 'none', ms.previousElementSibling.style.display = modules.length > 1 ? '' : 'none');
+  const klassen = [...new Set(d.map(r => r.klas).filter(Boolean))].sort();
+  const sel = $('#fKlas'); const huidig = sel.value;
+  sel.innerHTML = '<option value="">Alle klassen</option>' + klassen.map(k => `<option ${k === huidig ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  toon();
+}
+function gefilterd(){
+  const k = $('#fKlas').value, n = $('#fNaam').value.trim().toLowerCase(), m = $('#fModule').value;
+  return data.filter(r => (!m || (r.module || OUDE_APP) === m) && (!k || r.klas === k) && (!n || (r.leerling || '').toLowerCase().includes(n)));
+}
+function toon(){
+  const rows = gefilterd();
+  const gem = rows.length ? (rows.reduce((a, r) => a + Number(r.cijfer || 0), 0) / rows.length) : 0;
+  const hoog = rows.filter(r => r.gokkans === 'Hoog').length;
+  $('#tegels').innerHTML = `<div class="tegel"><div class="k">Inzendingen</div><div class="w">${rows.length}</div></div>
+    <div class="tegel"><div class="k">Gemiddeld cijfer</div><div class="w">${rows.length ? gem.toFixed(1).replace('.', ',') : '–'}</div></div>
+    <div class="tegel"><div class="k">Gokkans hoog</div><div class="w">${hoog}</div></div>`;
+  $('#rijen').innerHTML = rows.map((r, i) => `<tr class="klik" data-i="${data.indexOf(r)}"><td>${new Date(r.created_at).toLocaleString('nl-NL', {dateStyle: 'short', timeStyle: 'short'})}</td><td>${esc(r.leerling)}</td><td>${esc(r.klas)}</td>
+     <td><b>${Number(r.cijfer).toFixed(1).replace('.', ',')}</b></td><td>${r.score}/${r.totaal}</td><td>${r.gokkans ? `<button class="pil ${esc(r.gokkans)} gokknop" data-gok="${esc(r.id)}" title="Waarom deze gokkans?">${esc(r.gokkans)} ⓘ</button>` : '–'}</td><td style="white-space:normal;min-width:240px">${esc(r.samenvatting)}</td><td><button class="wis" data-rid="${esc(r.id)}" title="Verwijder deze inzending">Verwijder</button></td></tr>`).join('')
+     || '<tr><td colspan="8">Nog geen resultaten.</td></tr>';
+  document.querySelectorAll('button[data-gok]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toonGokRedenen(data.find(x => String(x.id) === b.dataset.gok)); });
+  document.querySelectorAll('button[data-rid]').forEach(b => b.onclick = async ev => {
+    ev.stopPropagation(); const r = data.find(x => String(x.id) === b.dataset.rid); if (!r) return;
+    if (!confirm(`Deze inzending van ${r.leerling} verwijderen?\n\nDit kun je niet ongedaan maken.`)) return;
+    b.disabled = true;
+    const {data: weg, error} = await db.from(cfg.TABEL || 'resultaten').delete().eq('id', r.id).select('id');
+    $('#detail').hidden = true; await laad();
+    $('#dmelding').style.color = error || !weg.length ? 'var(--fout)' : 'var(--goed)';
+    $('#dmelding').textContent = error ? 'Verwijderen lukte niet: ' + error.message : !weg.length ? 'Verwijderen lukte niet. Heb je docentrechten?' : `Inzending van ${r.leerling} verwijderd.`;
+  });
+  document.querySelectorAll('tr.klik').forEach(tr => tr.onclick = () => { const r = data[+tr.dataset.i]; $('#detail').hidden = false; $('#dTitel').textContent = r.leerling + (r.klas ? ' · ' + r.klas : ''); $('#dTekst').textContent = r.export_tekst || ''; $('#detail').scrollIntoView({behavior: 'smooth'}); });
+}
+let vData = [];
+// resultaten zonder modulenaam komen uit de eerste app
+const OUDE_APP = 'H2 Formules – 2.4 t/m 2.6';
+const moduleVan = r => (r.data && r.data.module) || OUDE_APP;
+async function laadVoortgang(){
+  const {data: d, error} = await db.from('voortgang').select('code, leerling, klas, bijgewerkt, data').order('bijgewerkt', {ascending: false}).limit(2000);
+  if (error){ $('#vRijen').innerHTML = `<tr><td colspan="7">Laden mislukt: ${esc(error.message)}</td></tr>`; return; }
+  vData = d; toonVoortgang(); if (data.length) laad();
+}
+const gekozen = new Set();
+function wisKnop(){ const n = gekozen.size; $('#vWis').disabled = !n; $('#vWis').textContent = n ? `Verwijder geselecteerde (${n})` : 'Verwijder geselecteerde'; }
+async function verwijderLeerlingen(codes){
+  const rijen = vData.filter(r => codes.includes(r.code)); if (!rijen.length) return;
+  const namen = rijen.map(r => r.leerling + (r.klas ? ' (' + r.klas + ')' : ''));
+  if (!confirm(`${rijen.length === 1 ? 'Deze leerling' : 'Deze ' + rijen.length + ' leerlingen'} verwijderen?\n\n${namen.slice(0, 15).join('\n')}${namen.length > 15 ? '\n… en ' + (namen.length - 15) + ' meer' : ''}\n\nHun voortgang en resultaten in deze app worden verwijderd.\nDit kun je niet ongedaan maken.`)) return;
+  const m = $('#vMelding'); m.style.color = ''; m.textContent = 'Bezig met verwijderen…'; $('#vWis').disabled = true;
+  const r1 = await db.from(cfg.TABEL || 'resultaten').delete().in('code', codes).select('id');
+  const r2 = await db.from('voortgang').delete().in('code', codes).select('code');
+  if (r1.error || r2.error){ m.style.color = 'var(--fout)'; m.textContent = 'Verwijderen lukte niet: ' + (r1.error || r2.error).message; }
+  else if (!r2.data.length){ m.style.color = 'var(--fout)'; m.textContent = 'Er is niets verwijderd. Heb je docentrechten?'; }
+  else { m.style.color = 'var(--goed)'; m.textContent = `${r2.data.length} ${r2.data.length === 1 ? 'leerling' : 'leerlingen'} verwijderd, met ${r1.data.length} ${r1.data.length === 1 ? 'resultaat' : 'resultaten'}.`; }
+  codes.forEach(c => gekozen.delete(c)); wisKnop(); await laadVoortgang(); laad();
+}
+function toonVoortgang(){
+  const z = $('#vZoek').value.trim().toLowerCase();
+  const m = $('#fModule').value;
+  const rows = vData.filter(r => (!m || moduleVan(r) === m)).filter(r => !z || (r.leerling || '').toLowerCase().includes(z) || (r.klas || '').toLowerCase().includes(z));
+  $('#vRijen').innerHTML = rows.map(r => { const items = (r.data && r.data.items) || {}; const af = Object.values(items).filter(x => x && x.opgelost).length;
+    return `<tr><td class="vink"><input type="checkbox" data-code="${esc(r.code)}" ${gekozen.has(r.code) ? 'checked' : ''} aria-label="Selecteer ${esc(r.leerling)}"></td><td>${esc(r.leerling)}</td><td>${esc(r.klas)}</td><td style="font-family:Courier New,monospace;font-weight:700;letter-spacing:1px">${esc(r.code)}</td><td>${af}</td><td>${new Date(r.bijgewerkt).toLocaleString('nl-NL', {dateStyle: 'short', timeStyle: 'short'})}</td><td><button class="licht" data-fouten="${esc(r.code)}" title="Bekijk de fouten van deze leerling">Fouten</button> <button class="wis" data-code="${esc(r.code)}" title="Verwijder deze leerling">Verwijder</button></td></tr>`; }).join('')
+    || '<tr><td colspan="7">Nog geen leerlingen.</td></tr>';
+  const zicht = rows.map(r => r.code);
+  $('#vAlles').checked = zicht.length > 0 && zicht.every(c => gekozen.has(c));
+  $('#vAlles').onchange = () => { zicht.forEach(c => $('#vAlles').checked ? gekozen.add(c) : gekozen.delete(c)); toonVoortgang(); };
+  document.querySelectorAll('#vRijen input[data-code]').forEach(cb => cb.onchange = () => { cb.checked ? gekozen.add(cb.dataset.code) : gekozen.delete(cb.dataset.code); wisKnop(); $('#vAlles').checked = zicht.every(c => gekozen.has(c)); });
+  document.querySelectorAll('#vRijen button[data-code]').forEach(b => b.onclick = () => verwijderLeerlingen([b.dataset.code]));
+  document.querySelectorAll('#vRijen button[data-fouten]').forEach(b => b.onclick = () => toonLeerlingFouten(b.dataset.fouten));
+  toonAnalyse();
+  wisKnop();
+}
+$('#vWis').onclick = () => verwijderLeerlingen([...gekozen]);
+$('#vZoek').oninput = toonVoortgang; $('#vVervers').onclick = laadVoortgang;
+$('#csv').onclick = async () => {
+  const rows = gefilterd();
+  const t = ['Datum\tLeerling\tKlas\tCijfer\tScore\tTotaal\tGokkans\tTip'].concat(rows.map(r => [new Date(r.created_at).toLocaleString('nl-NL'), r.leerling, r.klas || '', String(r.cijfer).replace('.', ','), r.score, r.totaal, r.gokkans, (r.samenvatting || '').replace(/\s+/g, ' ')].join('\t'))).join('\n');
+  try { await navigator.clipboard.writeText(t); $('#dmelding').textContent = 'Gekopieerd. Plak het in Excel met Ctrl+V.'; } catch (e) { $('#dmelding').textContent = 'Kopiëren lukte niet.'; }
+};
+start();
+
+/* =========================================================
+   WAT GAAT ER MIS?  (uit de voortgang van de leerlingen)
+   ========================================================= */
+let aSoort = 'opdr';
+const vraagNaam = (id, x) => (x && x.label) || (id.startsWith('T') ? 'Toets ' + id.slice(1) : 'Opdracht ' + id);
+const isToets = (id, x) => (x && typeof x.toets === 'boolean') ? x.toets : /^T/.test(id);
+const sec = ms => { const s = Math.round((ms || 0) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+function analyseRijen(){
+  const m = $('#fModule').value, k = $('#aKlas').value;
+  return vData.filter(r => (!m || moduleVan(r) === m) && (!k || r.klas === k));
+}
+function toonAnalyse(){
+  if (!vData) return;
+  const klassen = [...new Set(vData.map(r => r.klas).filter(Boolean))].sort(); const sel = $('#aKlas'); const h = sel.value;
+  sel.innerHTML = '<option value="">Alle klassen</option>' + klassen.map(k => `<option ${k === h ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  const per = new Map();
+  analyseRijen().forEach(r => {
+    const items = (r.data && r.data.items) || {};
+    Object.entries(items).forEach(([id, x]) => {
+      if (!x || !x.pogingen || !x.pogingen.length) return;
+      if ((aSoort === 'toets') !== isToets(id, x)) return;
+      if (!per.has(id)) per.set(id, {id, naam: vraagNaam(id, x), vraag: x.vraag || '', volg: x.volg ?? 9999, n: 0, eersteGoed: 0, nietGoed: 0, pog: 0, cats: {}, lln: []});
+      const a = per.get(id); if (x.label) a.naam = x.label; if (x.vraag) a.vraag = x.vraag; if (x.volg != null) a.volg = x.volg;
+      a.n++; a.pog += x.pogingen.length;
+      const fouten = x.pogingen.filter(p => !p.goed);
+      if (aSoort === 'toets'){ if (x.toetsGoed) a.eersteGoed++; else a.nietGoed++; }
+      else { if (x.opgelost && !fouten.length && !x.hint) a.eersteGoed++; if (!x.opgelost) a.nietGoed++; }
+      fouten.forEach(p => { const c = (p.cat || 'Fout antwoord').replace(/\s*\(.*\)$/, ''); a.cats[c] = (a.cats[c] || 0) + 1; });
+      a.lln.push({naam: r.leerling, klas: r.klas, code: r.code, x});
+    });
+  });
+  let rijen = [...per.values()];
+  const pct = a => a.n ? a.eersteGoed / a.n : 1;
+  rijen.sort($('#aSort').value === 'volg' ? (p, q) => p.volg - q.volg : (p, q) => pct(p) - pct(q) || q.n - p.n);
+  $('#aRijen').innerHTML = rijen.map(a => { const pc = Math.round(pct(a) * 100); const top = Object.entries(a.cats).sort((p, q) => q[1] - p[1]).slice(0, 3);
+    return `<tr><td class="wrap"><b>${esc(a.naam)}</b>${a.vraag ? `<div class="vtekst">${esc(a.vraag)}</div>` : ''}</td><td>${a.n}</td>
+      <td><span class="balk-wrap"><span class="balk" style="width:${pc}%"></span></span>${pc}%</td><td>${a.nietGoed}</td><td>${(a.pog / a.n).toFixed(1).replace('.', ',')}</td>
+      <td class="wrap">${top.map(([c, n]) => `<span class="foutpil">${esc(c)} · ${n}×</span>`).join('') || '<span style="color:var(--goed)">geen fouten</span>'}</td>
+      <td><button class="licht" data-vraag="${esc(a.id)}">Bekijk</button></td></tr>`; }).join('')
+    || `<tr><td colspan="7">Nog geen ${aSoort === 'toets' ? 'oefentoetsen' : 'opdrachten'} gemaakt${$('#aKlas').value ? ' in deze klas' : ''}.</td></tr>`;
+  document.querySelectorAll('#aRijen button[data-vraag]').forEach(b => b.onclick = () => toonVraagFouten(per.get(b.dataset.vraag)));
+}
+function poging(p, i){
+  const tijd = p.ms != null ? ` · ${sec(p.ms)}` : '';
+  return `<div>${i + 1}. ${p.goed ? '<b style="color:var(--goed)">goed</b>' : `<b style="color:var(--fout)">fout</b>${p.cat ? ' – ' + esc(p.cat) : ''}`}${p.hint ? ' · hint gebruikt' : ''}${tijd}
+    ${p.antw ? `<br><span class="antw ${p.goed ? 'goed' : ''}">${esc(p.antw)}</span>` : ''}</div>`;
+}
+function toonVraagFouten(a){
+  if (!a) return;
+  $('#foutDetail').hidden = false; $('#fdTitel').textContent = a.naam + ' – antwoorden per leerling';
+  const lln = a.lln.slice().sort((p, q) => (q.x.pogingen.filter(z => !z.goed).length - p.x.pogingen.filter(z => !z.goed).length) || String(p.naam).localeCompare(q.naam));
+  $('#fdInhoud').innerHTML = (a.vraag ? `<p class="vtekst" style="max-width:none">${esc(a.vraag)}</p>` : '') + lln.map(l => {
+    const f = l.x.pogingen.filter(z => !z.goed).length;
+    const status = aSoort === 'toets' ? (l.x.toetsGoed ? '✓ goed' : '✗ fout') : (l.x.opgelost ? (f || l.x.hint ? `✓ goed na ${f} ${f === 1 ? 'fout' : 'fouten'}${l.x.hint ? ' en hint' : ''}` : '✓ in één keer goed') : `✗ nog niet goed (${f} ${f === 1 ? 'fout' : 'fouten'})`);
+    return `<div class="lln"><b>${esc(l.naam)}</b>${l.klas ? ' · ' + esc(l.klas) : ''} – ${status}${l.x.pogingen.map(poging).join('')}</div>`; }).join('')
+    + '<p class="vtekst" style="max-width:none">Bij oudere pogingen (van vóór deze update) is niet bewaard wat de leerling precies invulde.</p>';
+  $('#foutDetail').scrollIntoView({behavior: 'smooth'});
+}
+function toonLeerlingFouten(code){
+  const r = vData.find(x => x.code === code); if (!r) return;
+  const items = Object.entries((r.data && r.data.items) || {}).filter(([id, x]) => x && x.pogingen && x.pogingen.length);
+  items.sort((p, q) => (p[1].volg ?? 9999) - (q[1].volg ?? 9999));
+  const fout = items.filter(([id, x]) => x.pogingen.some(p => !p.goed) || !x.opgelost || (x.toets && !x.toetsGoed));
+  $('#foutDetail').hidden = false; $('#fdTitel').textContent = `${r.leerling}${r.klas ? ' · ' + r.klas : ''} – vragen met fouten`;
+  $('#fdInhoud').innerHTML = `<p>${items.length} vragen gemaakt, waarvan ${items.length - fout.length} in één keer goed.</p>` + (fout.map(([id, x]) =>
+    `<div class="lln"><b>${esc(vraagNaam(id, x))}</b>${x.vraag ? `<div class="vtekst" style="max-width:none">${esc(x.vraag)}</div>` : ''}${x.pogingen.map(poging).join('')}</div>`).join('') || '<p>Geen fouten. 🎉</p>');
+  $('#foutDetail').scrollIntoView({behavior: 'smooth'});
+}
+document.querySelectorAll('.soort').forEach(b => b.onclick = () => { aSoort = b.dataset.soort; document.querySelectorAll('.soort').forEach(x => x.classList.toggle('aan', x === b)); $('#foutDetail').hidden = true; toonAnalyse(); });
+$('#aKlas').onchange = toonAnalyse; $('#aSort').onchange = toonAnalyse;
+
+/* =========================================================
+   WAAROM DEZE GOKKANS?
+   Zelfde regels als in de app:
+   1. antwoord binnen 3 seconden (per poging)
+   2. snel achter elkaar fout (binnen 5 s), zonder hint
+   3. bij meerkeuze bijna alle keuzes uitgeprobeerd (telt 3 keer mee)
+   score = (snel + rits + 3 × uitproberen) ÷ aantal pogingen
+   Laag < 15 %, Gemiddeld < 35 %, Hoog vanaf 35 %
+   ========================================================= */
+function gokSignalen(S){
+  const per = []; let alle = 0, snel = 0, rits = 0, spreiding = 0;
+  Object.entries((S && S.items) || {}).forEach(([id, x]) => {
+    if (!x || !x.pogingen || !x.pogingen.length || isToets(id, x)) return;
+    const reden = [];
+    alle += x.pogingen.length;
+    x.pogingen.forEach((p, i) => {
+      if (p.ms < 3000){ snel++; reden.push(`poging ${i + 1} na ${(p.ms / 1000).toFixed(1).replace('.', ',')} s${p.antw ? ` (${p.antw})` : ''}${p.goed ? ' – goed' : ' – fout'}`); }
+      if (i > 0 && !p.goed && !x.pogingen[i - 1].goed && p.ms < 5000 && !p.hint){ rits++; reden.push(`poging ${i + 1}: meteen opnieuw fout, binnen ${(p.ms / 1000).toFixed(1).replace('.', ',')} s, zonder hint`); }
+    });
+    const keuzes = new Set(x.pogingen.map(p => (p.keuze || [])[0]).filter(k => k != null));
+    if (keuzes.size >= 3){ spreiding++; reden.push(`${keuzes.size} verschillende keuzes uitgeprobeerd`); }
+    if (reden.length) per.push({id, naam: vraagNaam(id, x), volg: x.volg ?? 9999, reden});
+  });
+  per.sort((p, q) => p.volg - q.volg);
+  const score = alle ? (snel + spreiding * 3 + rits) / alle : 0;
+  return {per, alle, snel, rits, spreiding, score};
+}
+function toonGokRedenen(r){
+  if (!r) return;
+  const v = vData.find(x => r.code && x.code === r.code) || vData.find(x => x.leerling === r.leerling && x.klas === r.klas);
+  $('#detail').hidden = false; $('#dTitel').textContent = `Gokkans ${r.gokkans} – ${r.leerling}${r.klas ? ' · ' + r.klas : ''}`;
+  const pre = $('#dTekst'); pre.style.whiteSpace = 'normal';
+  if (!v){ pre.innerHTML = 'De pogingen van deze leerling zijn niet meer te vinden. Daarom kan ik niet laten zien bij welke vragen het gebeurde.'; $('#detail').scrollIntoView({behavior: 'smooth'}); return; }
+  const g = gokSignalen(v.data); const pct = Math.round(g.score * 100);
+  pre.innerHTML = `<p style="font-family:Montserrat,sans-serif;margin-top:0">De app kijkt naar drie signalen dat een leerling gokt in plaats van rekent:</p>
+    <table class="gok-tabel" style="font-family:Montserrat,sans-serif"><tbody>
+      <tr><td><b>${g.snel}×</b></td><td>Antwoord gegeven binnen 3 seconden.<br><span class="vtekst">Zo snel kun je de vraag meestal niet lezen en uitrekenen.</span></td></tr>
+      <tr><td><b>${g.rits}×</b></td><td>Meteen opnieuw fout, binnen 5 seconden, zonder de hint te gebruiken.<br><span class="vtekst">Dat wijst op proberen in plaats van nadenken.</span></td></tr>
+      <tr><td><b>${g.spreiding}×</b></td><td>Bij een meerkeuzevraag (bijna) alle keuzes één voor één aangeklikt.<br><span class="vtekst">Dit signaal telt 3 keer mee.</span></td></tr>
+    </tbody></table>
+    <p style="font-family:Montserrat,sans-serif">Berekening: (${g.snel} + ${g.rits} + 3 × ${g.spreiding}) ÷ ${g.alle} pogingen = <b>${pct}%</b>.<br>
+    Onder 15% is de gokkans laag, van 15 tot 35% gemiddeld, vanaf 35% hoog.</p>
+    ${g.per.length ? `<p style="font-family:Montserrat,sans-serif;margin-bottom:4px"><b>Bij deze vragen gebeurde het:</b></p>` + g.per.map(q => `<div class="lln" style="font-family:Montserrat,sans-serif"><b>${esc(q.naam)}</b><br>${q.reden.map(esc).join('<br>')}</div>`).join('') : '<p style="font-family:Montserrat,sans-serif">Geen signalen gevonden.</p>'}
+    <p class="vtekst" style="max-width:none">Let op: het zijn signalen, geen bewijs. Een leerling die een makkelijke vraag direct weet, is ook snel. De tijd telt vanaf het moment dat de vraag op het scherm komt. Oefentoetsvragen tellen niet mee.</p>`;
+  $('#detail').scrollIntoView({behavior: 'smooth'});
+}
+</script>
+<script>
+/* =========================================================
+   DOCENT – ALLES ZIEN
+   Extra kolommen in "Codes en voortgang" en per leerling een
+   knop "Alles": route, uitleg, hulp, berekeningen, munten,
+   badges en de eindtoets. Haakt aan op docent.html.
+   ========================================================= */
+(function(){
+"use strict";
+if (typeof toonVoortgang !== 'function') return;
+const ROUTE = {o: 'Stap voor stap (ondersteunend)', d: 'Hoofdroute (doorlopend)', u: 'Sterrenroute (uitdagend)'};
+const ROUTE_KORT = {o: 'Ondersteunend', d: 'Doorlopend', u: 'Uitdagend'};
+const BADGE = {eerste: 'Eerste ster', ineens5: 'In één keer', reeks3: 'Reeks van 3', reeks5: 'Reeks van 5', doorzet: 'Doorzetter', uitleg: 'Goed opgelet', reken: 'Nette rekenaar',
+  level: 'Level gehaald', zonder: 'Zonder hint', ster3: 'Drie sterren', spaar: 'Spaarder', alles: 'Alles af', toets: 'Toetsklaar', thuis: 'Eigen huis', dieren: 'Dierenvriend', opweg: 'Op weg', stijl: 'Eigen stijl'};
+const WINKEL = {'k-juichen': 'Juichsprong', 'k-knipoog': 'Knipoog', 'k-strooien': 'Sterrenstrooier', 'k-toveren': 'Toverstaf', 'e-som': 'Plus en min', 'e-confetti': 'Confetti', 'e-pi': 'Pi-regen',
+  'r-roze': 'Roze kader', 'r-cyaan': 'Blauw kader', 'r-goud': 'Gouden kader', 'r-regen': 'Regenboogkader',
+  'c-roze': 'Roze vacht', 'c-blauw': 'Blauwe vacht', 'c-groen': 'Groene vacht', 'c-paars': 'Paarse vacht', 'c-goud': 'Gouden vacht', 'c-regen': 'Regenboogvacht',
+  'd-kat': 'Kat', 'd-hond': 'Hond', 'd-konijn': 'Konijn', 'd-vogel': 'Parkiet', 'd-schild': 'Schildpad', 'd-uil': 'Uil',
+  'h-huisje': 'Huisje', 'h-boomhut': 'Boomhut', 'h-iglo': 'Iglo', 'h-kasteel': 'Kasteel', 'h-ruimte': 'Ruimtehuis',
+  'v-step': 'Step', 'v-skate': 'Skateboard', 'v-fiets': 'Fiets', 'v-scooter': 'Scooter', 'v-auto': 'Auto', 'v-ballon': 'Luchtballon', 'v-raket': 'Raket',
+  't-oceaan': 'Thema Oceaan', 't-bos': 'Thema Bos', 't-snoep': 'Thema Snoep', 't-zon': 'Thema Zonsondergang', 't-ijs': 'Thema IJs', 't-nacht': 'Thema Nacht'};
+const punten = x => { if (!x || !x.opgelost) return 0; if ('toetsGoed' in x) return x.toetsGoed ? 2 : 0; const f = (x.pogingen || []).filter(p => !p.goed).length; return (f === 0 && !x.hint) ? 2 : f <= 1 ? 1 : 0; };
+const tijd = ms => { const s = Math.round((ms || 0) / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+
+function samenvatting(d){
+  const items = Object.entries((d && d.items) || {}).filter(([, x]) => x);
+  const uitleg = items.filter(([, x]) => 'uitlegStap' in x || x.uitlegKlaar);
+  const opdr = items.filter(([id, x]) => !isToets(id, x) && x.pogingen && x.pogingen.length);
+  const toets = items.filter(([id, x]) => isToets(id, x) && x.opgelost);
+  const g = d.game || {};
+  const tGoed = toets.filter(([, x]) => x.toetsGoed).length, tTot = d.aantalToets || toets.length;
+  return {
+    routes: Object.entries(d.route || {}).sort().map(([sec, r]) => ({level: sec.replace(/\D/g, ''), r, punten: (d.routePunten || {})[sec] || ''})),
+    af: opdr.filter(([, x]) => x.opgelost).length, totaal: d.aantalVragen || null,
+    uitlegKlaar: uitleg.filter(([, x]) => x.uitlegKlaar).length, uitlegTot: uitleg.length, uitlegFout: uitleg.reduce((a, [, x]) => a + (x.uitlegFout || 0), 0),
+    hints: opdr.reduce((a, [, x]) => a + (x.hint || 0), 0), hulp: opdr.reduce((a, [, x]) => a + (x.hulpPi || 0), 0),
+    munten: g.munten || 0, verdiend: g.verdiend || 0, beste: g.beste || 0, badges: Object.keys(g.badges || {}), gekocht: g.gekocht || [], levels: g.levels || {},
+    toetsKlaar: !!d.toetsKlaar, tGoed, tTot, cijfer: (d.toetsKlaar && tTot) ? (tGoed * 2 / (tTot * 2) * 9 + 1) : null, opdr, toets, uitleg
+  };
+}
+
+// extra kolommen in de tabel met leerlingen
+const kopRij = document.querySelector('#vRijen').closest('table').querySelector('thead tr');
+const laatste = kopRij.lastElementChild;
+['Niveau', 'Route', 'Uitleg', 'Hints', 'Hulp Pi Pluis', 'Munten', 'Badges', 'Eindtoets'].forEach(t => { const th = document.createElement('th'); th.textContent = t; kopRij.insertBefore(th, laatste); });
+// kolom Score direct na de naam, en naam + score vast bij horizontaal scrollen
+const vTabel = document.querySelector('#vRijen').closest('table'); vTabel.classList.add('vast-tabel');
+{ const th = document.createElement('th'); th.textContent = 'Score'; th.className = 'vast2'; kopRij.children[1].classList.add('vast1'); kopRij.children[0].classList.add('vast0'); kopRij.children[1].after(th); }
+const vastCss = document.createElement('style');
+vastCss.textContent = `
+.vast-tabel .vast0,.vast-tabel .vast1,.vast-tabel .vast2{position:sticky;background:#fff;z-index:2}
+.vast-tabel thead .vast0,.vast-tabel thead .vast1,.vast-tabel thead .vast2{z-index:3}
+.vast-tabel .vast0{left:0}
+.vast-tabel .vast1{left:var(--v1,44px)}
+.vast-tabel .vast2{left:var(--v2,200px);box-shadow:6px 0 6px -4px rgba(42,10,70,.18)}
+.vast-tabel tbody tr:hover td{background:#FBF7FE}
+.score-pt{font-weight:800;color:var(--paars);white-space:nowrap}
+.score-bar{display:block;height:6px;border-radius:3px;background:var(--lijn);margin-top:4px;width:90px;overflow:hidden}
+.score-bar i{display:block;height:100%;background:var(--goed)}
+.score-sub{display:block;font-size:12px;color:var(--zacht);white-space:nowrap}
+.score-cijfer{display:inline-block;margin-top:3px;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;background:#eaf8f1;color:var(--goed)}
+.score-cijfer.laag{background:#fdeced;color:var(--fout)}`;
+document.head.appendChild(vastCss);
+function zetVastePlekken(){
+  const r = vTabel.querySelector('thead tr'); if (!r) return;
+  const w0 = r.children[0].getBoundingClientRect().width, w1 = r.children[1].getBoundingClientRect().width;
+  vTabel.style.setProperty('--v1', w0 + 'px'); vTabel.style.setProperty('--v2', (w0 + w1) + 'px');
+}
+addEventListener('resize', zetVastePlekken);
+
+const _toonVoortgang = toonVoortgang;
+toonVoortgang = function(){
+  const r = _toonVoortgang.apply(this, arguments);
+  try {
+    document.querySelectorAll('#vRijen tr').forEach(tr => {
+      const cb = tr.querySelector('input[data-code]'); if (!cb){ const td = tr.querySelector('td[colspan]'); if (td) td.colSpan = 16; return; }
+      const rij = vData.find(x => x.code === cb.dataset.code); if (!rij) return;
+      const d0 = rij.data || {}; const s = samenvatting(d0); const eind = tr.lastElementChild;
+      if (s.totaal) tr.children[4].textContent = `${s.af} / ${s.totaal}`;
+      // score-kolom na de naam
+      const pnt = s.opdr.reduce((t, [, x]) => t + punten(x), 0), max = (s.totaal || s.opdr.length) * 2, pct = max ? Math.round(pnt / max * 100) : 0;
+      const sc = document.createElement('td'); sc.className = 'vast2';
+      sc.innerHTML = `<span class="score-pt">${pnt} / ${max} pt</span><span class="score-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="score-sub">${pct}% · ${s.af} opdr. af</span>${s.cijfer != null ? `<span class="score-cijfer${s.cijfer < 5.5 ? ' laag' : ''}">toets ${s.cijfer.toFixed(1).replace('.', ',')}</span>` : ''}`;
+      tr.children[0].classList.add('vast0'); tr.children[1].classList.add('vast1'); tr.children[1].after(sc);
+      [d0.niveau === 'k' ? 'Kader' : d0.niveau === 'b' ? 'Basis' : '–', s.routes.length ? s.routes.map(x => `L${x.level} ${ROUTE_KORT[x.r]}`).join(', ') : '–',
+       s.uitlegTot ? `${s.uitlegKlaar} van 5 bekeken` + (s.uitlegFout ? ` (${s.uitlegFout}× fout)` : '') : '–',
+       s.hints, s.hulp, s.munten, s.badges.length,
+       s.cijfer != null ? s.cijfer.toFixed(1).replace('.', ',') : (s.toets.length ? 'bezig' : '–')
+      ].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.insertBefore(td, eind); });
+      const knop = document.createElement('button'); knop.className = 'licht'; knop.textContent = 'Overzicht'; knop.title = 'Bekijk alles wat deze leerling gemaakt heeft';
+      knop.onclick = () => toonAlles(rij.code); eind.prepend(knop, ' ');
+      const naamTd = tr.children[1]; if (naamTd && !naamTd.querySelector('.ov-naam')){ const nb = document.createElement('button'); nb.className = 'ov-naam'; nb.textContent = naamTd.textContent; nb.title = 'Bekijk wat deze leerling gemaakt heeft'; nb.onclick = () => toonAlles(rij.code); naamTd.textContent = ''; naamTd.appendChild(nb); }
+    });
+  zetVastePlekken();
+  } catch (e) { console.error('Docent extra:', e); }
+  return r;
+};
+
+/* =========================================================
+   LEERLINGOVERZICHT – klik op een naam
+   Per level elke opdracht: de vraag, elke poging van de leerling
+   (goede vakjes groen, foute rood), het goede antwoord, de
+   berekening, hints, hulp en tijd. Daarna de eindtoets en het spel.
+   ========================================================= */
+const UITLEG_LEVEL = {u1: 1, u2: 2, u3: 3, u4: 4, u5: 5};
+const LEVEL_NAAM = {s1: '§ 5.1 Lengtematen', s2: '§ 5.2 Oppervlaktematen', s3: '§ 5.3 Inhoudsmaten', s4: '§ 5.4 Gewichtsmaten', s5: 'Toepassen', toets: 'Eindtoets'};
+const UITLEG_VAN = {s1: 'u1', s2: 'u2', s3: 'u3', s4: 'u4', s5: 'u5'};
+const breuk = t => String(t).replace(/\[(\d+)\/(\d+)\]/g, '$1/$2');
+const getal = v => String(v).trim().replace(/\s/g, '').replace(',', '.').replace(/[^\d.\-]/g, '');
+function secVan(id, x){
+  if (x.sec) return x.sec;
+  if (isToets(id, x)) return 'toets';
+  const m = /^K(\d)-/.exec(id); if (m) return 'k' + m[1];
+  const b = {'1': 's1', '2': 's1', '3': 's1', '4': 's1', '5': 's1', '6': 's1', 'O4': 's1', 'U1': 's1', 'U2': 's1'}[id]; if (b) return b;
+  const c = /^([abcde])/.exec(id); if (c) return 's' + ({a: 1, b: 2, c: 3, d: 4, e: 5})[c[1]];
+  return 'overig';
+}
+/* een antwoord met [vakjes] mooi tonen; vergelijkt elk vakje met het goede antwoord */
+function vakjes(antw, juist, isJuist){
+  const regels = breuk(antw || '').split(' | '), jr = breuk(juist || '').split(' | ');
+  return regels.map((r, k) => {
+    const goed = ((jr[k] || '').match(/\[([^\]]*)\]/g) || []).map(v => v.slice(1, -1));
+    let j = 0;
+    const html = esc(r).replace(/\[([^\]]*)\]/g, (m, v) => {
+      const g = goed[j++]; const leeg = v === '…' || v === '';
+      const cls = isJuist ? 'vk juist' : leeg ? 'vk leeg' : (g != null && getal(v) === getal(g) && getal(v) !== '') || (g != null && v.trim().toLowerCase() === g.trim().toLowerCase()) ? 'vk ok' : 'vk nee';
+      return `<span class="${cls}">${leeg ? '&nbsp;' : v}</span>`;
+    });
+    return `<div class="ov-regel">${html}</div>`;
+  }).join('');
+}
+function statusVan(x){
+  const f = (x.pogingen || []).filter(p => !p.goed).length;
+  if ('toetsGoed' in x) return x.toetsGoed ? ['ok', 'Goed'] : ['nee', 'Fout'];
+  if (!x.pogingen || !x.pogingen.length) return ['leeg', 'Bekeken, niet gemaakt'];
+  if (!x.opgelost) return ['nee', `Nog niet goed · ${f} ${f === 1 ? 'fout' : 'fouten'}`];
+  if (!f && !x.hint) return ['ok', 'In één keer goed'];
+  return ['half', `Goed na ${f} ${f === 1 ? 'fout' : 'fouten'}${x.hint ? ' en hint' : ''}`];
+}
+function kaart(id, x, toets){
+  const [cls, txt] = statusVan(x);
+  const tekst = (x.tekst || x.vraag || '').split('\n').filter(Boolean).map(z => `<div>${esc(breuk(z))}</div>`).join('');
+  const delen = (x.delen || []).map(d => `<div><b>${esc(d.letter)}</b> ${esc(breuk(d.vraag))}</div>`).join('');
+  const pog = (x.pogingen || []).map((p, i) => `<div class="ov-pog ${p.goed ? 'g' : 'f'}">
+      <div class="ov-pkop"><b>${toets ? 'Antwoord' : 'Poging ' + (i + 1)}</b> ${p.goed ? '<span class="ov-chip ok">✓ goed</span>' : '<span class="ov-chip nee">✗ fout</span>'}${p.cat && !p.goed ? ` <span class="ov-cat">${esc(p.cat)}</span>` : ''}${p.hint ? ' <span class="ov-cat">na hint</span>' : ''}${p.ms ? ` <span class="ov-tijd">${tijd(p.ms)}</span>` : ''}</div>
+      ${vakjes((p.antw || '(niet bewaard)').split(' · berekening:')[0], x.juist, false)}</div>`).join('');
+  return `<article class="ov-kaart" data-st="${cls}">
+    <div class="ov-kkop"><span class="ov-nr">${esc(vraagNaam(id, x))}</span>${x.eind ? `<span class="ov-eind">${esc(x.eind)}</span>` : ''}<span class="ov-chip ${cls}">${txt}</span><span class="ov-pt">${punten(x)} / 2 pt</span></div>
+    ${tekst || delen ? `<div class="ov-vraag">${tekst}${delen}</div>` : ''}
+    <div class="ov-twee">
+      <div><div class="ov-lab">Wat de leerling invulde</div>${pog || '<div class="vtekst">Nog niets ingevuld.</div>'}</div>
+      <div><div class="ov-lab">Goede antwoord</div>${x.juist ? vakjes(x.juist, x.juist, true) : '<div class="vtekst">Niet bewaard (oudere voortgang).</div>'}
+        ${(x.berekeningen || []).length ? `<div class="ov-lab" style="margin-top:10px">Berekening van de leerling</div>${x.berekeningen.map(b => `<div class="ov-regel">${esc(b)}</div>`).join('')}` : ''}</div>
+    </div>
+    <div class="ov-meta">Tijd ${tijd(x.tijd)} · ${x.hint || 0} ${x.hint === 1 ? 'hint' : 'hints'}${x.hulpPi ? ` · ${x.hulpPi}× hulp van Pi Pluis` : ''}${x.hulpGetoond ? ' · stap-voor-stap-hulp gezien' : ''}${x.spiek ? ` · spiekbriefje ${x.spiek}× open` : ''}</div>
+  </article>`;
+}
+
+const css = document.createElement('style');
+css.textContent = `
+.ov{position:fixed;inset:0;z-index:50;background:rgba(42,10,70,.5);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
+.ov-doos{background:#fff;border-radius:18px;border-top:6px solid var(--roze);width:min(1100px,100%);padding:20px 22px 30px}
+.ov-kop{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ov-kop h2{margin:0;color:var(--paars);font-size:22px}
+.ov-kop .ov-sub{color:var(--zacht);font-size:14px}
+.ov-x{margin-left:auto}
+.ov-tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.ov-tegel{background:var(--bg);border-radius:12px;padding:10px 12px}
+.ov-tegel b{display:block;font-size:22px;color:var(--paars)}
+.ov-tegel span{font-size:12px;color:var(--zacht);text-transform:uppercase;letter-spacing:.5px}
+.ov-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ov-filter button[aria-pressed=true]{background:var(--paars);color:#fff}
+.ov-level{margin-top:22px}
+.ov-level h3{margin:0 0 4px;color:var(--paars);font-size:17px}
+.ov-linfo{font-size:13px;color:var(--zacht);margin-bottom:8px}
+.ov-kaart{border:1px solid var(--lijn);border-radius:14px;padding:12px 14px;margin:10px 0;border-left:6px solid var(--lijn)}
+.ov-kaart[data-st=ok]{border-left-color:var(--goed)} .ov-kaart[data-st=half]{border-left-color:#E0A400} .ov-kaart[data-st=nee]{border-left-color:var(--fout)}
+.ov-kkop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ov-nr{font-weight:800;font-size:16px;color:var(--roze)}
+.ov-eind{font-size:12px;font-weight:700;background:#E3FCFF;color:var(--paars);border-radius:10px;padding:2px 8px}
+.ov-pt{margin-left:auto;font-weight:800;color:var(--paars)}
+.ov-chip{font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;background:var(--bg);color:var(--zacht)}
+.ov-chip.ok{background:#eaf8f1;color:var(--goed)} .ov-chip.half{background:#fff4d6;color:#9a6a00} .ov-chip.nee{background:#fdeced;color:var(--fout)}
+.ov-vraag{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.5}
+.ov-twee{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){ .ov-twee{grid-template-columns:1fr} }
+.ov-lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--zacht);margin-bottom:4px}
+.ov-pog{border-radius:10px;padding:6px 10px;margin-bottom:6px;background:#fff7f8}
+.ov-pog.g{background:#f3fbf7}
+.ov-pkop{font-size:13px;margin-bottom:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ov-cat{font-size:12px;color:var(--fout);font-weight:600}
+.ov-tijd{font-size:12px;color:var(--zacht);margin-left:auto}
+.ov-regel{font-size:14px;line-height:2;white-space:normal}
+.vk{display:inline-block;min-width:30px;text-align:center;border:2px solid var(--lijn);border-radius:6px;padding:0 6px;margin:0 2px;font-weight:800;line-height:1.5}
+.vk.ok{border-color:var(--goed);color:var(--goed);background:#eaf8f1}
+.vk.nee{border-color:var(--fout);color:var(--fout);background:#fdeced}
+.vk.leeg{border-style:dashed}
+.vk.juist{border-color:var(--paars);color:var(--paars);background:#f4eafb}
+.ov-meta{font-size:12px;color:var(--zacht);margin-top:6px}
+.ov-naam{background:none;border:0;padding:0;color:var(--paars);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+@media print{ body > *:not(.ov){display:none!important} .ov{position:static;background:none;padding:0} .ov-x,.ov-filter{display:none} }
+`;
+document.head.appendChild(css);
+
+function toonAlles(code){
+  const r = vData.find(x => x.code === code); if (!r) return;
+  const d = r.data || {}, s = samenvatting(d), items = Object.entries(d.items || {}).filter(([, x]) => x);
+  // groepeer per level
+  const groepen = {};
+  items.forEach(([id, x]) => { if (UITLEG_LEVEL[id] || (!x.pogingen) ) return; if (!x.pogingen.length && !isToets(id, x) && !x.juist) return;
+    const g = secVan(id, x); (groepen[g] = groepen[g] || []).push([id, x]); });
+  const volgorde = Object.keys(groepen).sort((a, b) => { const v = k => Math.min(...groepen[k].map(([, x]) => x.volg ?? 9999)); return a === 'toets' ? 1 : b === 'toets' ? -1 : v(a) - v(b); });
+  const opdrAll = items.filter(([id, x]) => !isToets(id, x) && x.pogingen && x.pogingen.length);
+  const pnt = opdrAll.reduce((t, [, x]) => t + punten(x), 0);
+  const ineens = opdrAll.filter(([, x]) => x.opgelost && !x.pogingen.some(p => !p.goed) && !x.hint).length;
+  const levelHtml = volgorde.map(g => {
+    const lijst = groepen[g].sort((p, q) => (p[1].volg ?? 9999) - (q[1].volg ?? 9999));
+    const titel = (lijst[0][1].secTitel) || LEVEL_NAAM[g] || 'Overige opdrachten';
+    const ul = UITLEG_VAN[g] && (d.items || {})[UITLEG_VAN[g]];
+    const route = (d.route || {})[g];
+    const sterren = (d.game && d.game.levels || {})[g];
+    const info = g === 'toets'
+      ? (s.cijfer != null ? `Ingeleverd · cijfer <b>${s.cijfer.toFixed(1).replace('.', ',')}</b> (${s.tGoed} van ${s.tTot} goed)` : 'Nog niet ingeleverd')
+      : [ul ? (ul.uitlegKlaar ? 'Uitleg helemaal bekeken' : `Uitleg bij stap ${(ul.uitlegStap || 0) + 1}`) + (ul.uitlegFout ? `, controlevraag ${ul.uitlegFout}× fout` : '') + (ul.geheugenFout ? `, uit-je-hoofd-vraag ${ul.geheugenFout}× fout` : '') : 'Uitleg nog niet geopend',
+         route ? `Route: ${ROUTE[route]} (instap ${esc((d.routePunten || {})[g] || '')} punten)` : 'Route nog niet gekozen',
+         sterren != null ? `Level gehaald: ${'★'.repeat(sterren)}${'☆'.repeat(3 - sterren)}` : ''].filter(Boolean).join(' · ');
+    return `<section class="ov-level" data-g="${esc(g)}"><h3>${esc(titel)}</h3><div class="ov-linfo">${info}</div>${lijst.map(([id, x]) => kaart(id, x, g === 'toets')).join('')}</section>`;
+  }).join('');
+
+  document.querySelectorAll('.ov').forEach(o => o.remove());
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="ov-doos" role="dialog" aria-modal="true" aria-label="Overzicht van ${esc(r.leerling)}">
+    <div class="ov-kop"><div><h2>${esc(r.leerling)}</h2><div class="ov-sub">${esc(r.klas || '')} · code ${esc(r.code)} · ${d.niveau === 'k' ? 'Kader' : d.niveau === 'b' ? 'Basis' : 'niveau onbekend'}${r.bijgewerkt ? ' · bijgewerkt ' + new Date(r.bijgewerkt).toLocaleString('nl-NL') : ''}</div></div>
+      <button class="licht ov-x" id="ovSluit">Sluiten ✕</button></div>
+    <div class="ov-tegels">
+      <div class="ov-tegel"><b>${s.af}${s.totaal ? ' / ' + s.totaal : ''}</b><span>opdrachten af</span></div>
+      <div class="ov-tegel"><b>${ineens}</b><span>in één keer goed</span></div>
+      <div class="ov-tegel"><b>${pnt}</b><span>punten opdrachten</span></div>
+      <div class="ov-tegel"><b>${s.hints}</b><span>hints</span></div>
+      <div class="ov-tegel"><b>${s.hulp}</b><span>hulp Pi Pluis</span></div>
+      <div class="ov-tegel"><b>${s.cijfer != null ? s.cijfer.toFixed(1).replace('.', ',') : '–'}</b><span>cijfer eindtoets</span></div>
+      <div class="ov-tegel"><b>${s.munten}</b><span>munten · ${s.badges.length} badges</span></div>
+    </div>
+    <div class="ov-filter" role="group" aria-label="Filter">
+      <button class="licht" data-f="alle" aria-pressed="true">Alles</button>
+      <button class="licht" data-f="moeite" aria-pressed="false">Alleen fout of met hulp</button>
+      <button class="licht" data-f="toets" aria-pressed="false">Alleen eindtoets</button>
+    </div>
+    ${levelHtml || '<p>Deze leerling heeft nog niets gemaakt.</p>'}
+    <div class="ov-level"><h3>Spel</h3><div class="ov-linfo">Munten nu ${s.munten} (in totaal verdiend ${s.verdiend}) · langste reeks ${s.beste}<br>
+      Badges: ${s.badges.map(b => esc(BADGE[b] || b)).join(', ') || 'geen'}<br>Gekocht: ${s.gekocht.map(w => esc(WINKEL[w] || w)).join(', ') || 'niets'}</div></div>
+    <p class="vtekst" style="max-width:none">Groen vakje: goed ingevuld. Rood vakje: fout. Een getypte berekening wordt niet nagekeken; je ziet wat de leerling opschreef.</p>
+  </div>`;
+  document.body.appendChild(ov);
+  const sluit = () => ov.remove();
+  ov.querySelector('#ovSluit').onclick = sluit;
+  ov.addEventListener('click', e => { if (e.target === ov) sluit(); });
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); });
+  ov.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    ov.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const f = b.dataset.f;
+    ov.querySelectorAll('.ov-level[data-g]').forEach(sec => { sec.hidden = f === 'toets' && sec.dataset.g !== 'toets'; });
+    ov.querySelectorAll('.ov-kaart').forEach(k => { k.hidden = f === 'moeite' && (k.dataset.st === 'ok' || k.dataset.st === 'leeg'); });
+  });
+  ov.querySelector('#ovSluit').focus();
+}
+window.toonAlles = toonAlles;
+})();
+
+/* =========================================================
+   HULP NODIG: een leerling loopt vast (6 keer fout, of 2 opdrachten
+   in één level niet gelukt, ook niet met hulp). De app zet dat in
+   data.hulpVragen. Hier zie je het bovenaan en bij de naam.
+   ========================================================= */
+const HULP_GEZIEN = 'docent-hulp-gezien';
+const hulpGezien = () => { try { return JSON.parse(localStorage.getItem(HULP_GEZIEN)) || {}; } catch (e) { return {}; } };
+const hulpSleutel = (code, h) => code + '|' + h.id + '|' + h.tijd;
+function openHulp(r){ const g = hulpGezien(); return ((r.data && r.data.hulpVragen) || []).filter(h => !h.opgelost && !g[hulpSleutel(r.code, h)]); }
+const hulpCss = document.createElement('style');
+hulpCss.textContent = `#hulpBanner{background:#FDECF9;border:3px solid #E924D5;border-radius:14px;padding:10px 14px;margin:0 0 14px}
+#hulpBanner h3{margin:0 0 6px;color:#B0128F}
+#hulpBanner .hb-rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+.hulp-badge{display:inline-block;margin-left:6px;background:#E924D5;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800;white-space:nowrap}`;
+document.head.appendChild(hulpCss);
+const _toonVoortgangH = toonVoortgang;
+toonVoortgang = function(){
+  const r = _toonVoortgangH.apply(this, arguments);
+  try {
+    const lijst = [];
+    document.querySelectorAll('#vRijen tr').forEach(tr => {
+      const cb = tr.querySelector('input[data-code]'); if (!cb) return;
+      const rij = vData.find(x => x.code === cb.dataset.code); if (!rij) return;
+      const open = openHulp(rij); if (!open.length) return;
+      const naam = tr.querySelector('.ov-naam') || tr.children[1];
+      naam.insertAdjacentHTML('afterend', `<span class="hulp-badge" title="Deze leerling loopt vast">🆘 hulp nodig</span>`);
+      open.forEach(h => lijst.push([rij, h]));
+    });
+    let b = document.getElementById('hulpBanner');
+    if (!lijst.length){ if (b) b.remove(); return r; }
+    if (!b){ b = document.createElement('div'); b.id = 'hulpBanner'; const k = document.getElementById('vRijen').closest('.kaart'); (document.querySelector('main') || k.parentElement).prepend(b); }
+    b.innerHTML = `<h3>🆘 Deze leerlingen lopen vast</h3>` + lijst.map(([rij, h], i) => `<div class="hb-rij"><b>${esc(rij.leerling)}</b>${rij.klas ? ' (' + esc(rij.klas) + ')' : ''} · Level ${h.level}${h.titel ? ' ' + esc(h.titel) : ''}, opdracht ${esc(String(h.nr))} · ${esc(h.reden)} · ${new Date(h.tijd).toLocaleTimeString('nl-NL', {hour: '2-digit', minute: '2-digit'})}
+      <button class="licht" data-hov="${esc(rij.code)}">Bekijk</button><button class="licht" data-hok="${i}">Geholpen ✓</button></div>`).join('')
+      + `<div style="font-size:13px;margin-top:4px">Deze lijst ververst elke minuut.</div>`;
+    b.querySelectorAll('[data-hov]').forEach(k => k.onclick = () => toonAlles(k.dataset.hov));
+    b.querySelectorAll('[data-hok]').forEach(k => k.onclick = () => { const [rij, h] = lijst[+k.dataset.hok], g = hulpGezien(); g[hulpSleutel(rij.code, h)] = Date.now(); localStorage.setItem(HULP_GEZIEN, JSON.stringify(g)); toonVoortgang(); });
+  } catch (e) { console.error('Hulp:', e); }
+  return r;
+};
+// elke minuut de voortgang opnieuw ophalen, zodat een nieuwe hulpvraag snel zichtbaar is
+setInterval(() => { try { if (document.visibilityState === 'visible' && typeof db !== 'undefined' && db && !document.querySelector('.ov') && vData.length) laadVoortgang(); } catch (e) {} }, 60000);
+
+</script>
+<!-- MIJN KLASSEN: begin. Plak dit blok direct voor </body> in elke docent.html. -->
+<style>
+#mkKaart{border-color:var(--roze)}
+#mkKaart h3{margin:0 0 6px;color:var(--paars)}
+.mk-lijst{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mk-klas{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--lijn);border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:600;background:#fff;user-select:none}
+.mk-klas.aan{border-color:var(--paars);background:#F1E6FA;color:var(--paars)}
+.mk-klas small{color:var(--zacht);font-weight:500}
+.mk-klas input{width:16px;height:16px}
+.mk-pil{display:inline-block;background:#F1E6FA;color:var(--paars);border-radius:10px;padding:2px 10px;margin:2px 4px 2px 0;font-weight:700;font-size:14px}
+.mk-let{background:#fff4d6;border-radius:12px;padding:10px 14px;font-weight:600;margin:8px 0}
+#mkDocenten td{white-space:normal}
+</style>
+<script>
+(() => {
+  const dash = document.getElementById('dash');
+  if (!dash || typeof db === 'undefined') return;
+  const norm = t => String(t || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 40);
+  const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let mijnEmail = '', beheerder = false, mijn = new Set(), alle = [], open = false, gestart = false;
+
+  const kaart = document.createElement('div');
+  kaart.className = 'kaart'; kaart.id = 'mkKaart';
+  dash.insertBefore(kaart, dash.firstChild);
+
+  async function start(){
+    if (gestart || dash.hidden || !db) return; gestart = true;
+    const {data: {session}} = await db.auth.getSession(); if (!session) return;
+    mijnEmail = session.user.email.toLowerCase();
+    const r1 = await db.from('docenten').select('*').maybeSingle();
+    beheerder = !!(r1.data && r1.data.beheerder);
+    const r2 = await db.from('docent_klassen').select('klas').eq('email', mijnEmail);
+    const r3 = await db.rpc('alle_klassen');
+    if (r2.error || r3.error){ kaart.innerHTML = '<h3>Mijn klassen</h3><div class="mk-let">Klassen kiezen werkt nog niet: ' + e((r2.error || r3.error).message) + '</div>'; return; }
+    mijn = new Set(r2.data.map(r => r.klas));
+    alle = r3.data;
+    open = !beheerder && !mijn.size;
+    teken();
+  }
+
+  function teken(){
+    const gekozen = [...mijn].sort();
+    let h = '<h3>Mijn klassen</h3>';
+    if (beheerder) h += '<p style="margin:0">Jij bent <b>beheerder</b>.<br>Je ziet de leerlingen van <b>alle klassen</b>.</p>';
+    else if (!gekozen.length) h += '<div class="mk-let">Kies eerst de klassen waar je les aan geeft.<br>Daarna zie je de resultaten van die leerlingen.</div>';
+    else h += '<p style="margin:0">Je ziet alleen leerlingen uit: ' + gekozen.map(k => '<span class="mk-pil">' + e(k) + '</span>').join('') + '</p>';
+    if (!open){
+      h += '<div class="rij"><button class="licht" id="mkOpen">' + (beheerder ? 'Docenten en klassen bekijken' : 'Klassen wijzigen') + '</button></div>';
+      kaart.innerHTML = h; kaart.querySelector('#mkOpen').onclick = () => { open = true; teken(); }; return;
+    }
+    const namen = [...new Set(alle.map(k => k.klas).concat(gekozen))].sort((a, b) => a.localeCompare(b, 'nl', {numeric: true}));
+    const aantal = Object.fromEntries(alle.map(k => [k.klas, k.leerlingen]));
+    h += '<p style="margin:12px 0 0">Klik op je klassen.<br>Het getal is het aantal leerlingen dat de klas zo heeft ingevuld.</p>';
+    h += '<div class="mk-lijst">' + namen.map(k => `<label class="mk-klas ${mijn.has(k) ? 'aan' : ''}"><input type="checkbox" value="${e(k)}" ${mijn.has(k) ? 'checked' : ''}>${e(k)} <small>${aantal[k] || 0}</small></label>`).join('') + '</div>';
+    h += '<div class="rij"><label for="mkNieuw">Klas staat er niet bij?</label><input id="mkNieuw" placeholder="bijv. N2A" style="width:140px"><button class="licht" id="mkErbij">Toevoegen</button></div>';
+    h += '<div class="rij"><button id="mkOpslaan">Opslaan</button>' + (gekozen.length || beheerder ? '<button class="licht" id="mkDicht">Sluiten</button>' : '') + '</div><div class="melding" id="mkMelding"></div>';
+    h += '<p style="font-size:13px;color:var(--zacht);margin:8px 0 0">Hoofdletters, spaties en streepjes tellen niet mee: n2a, N2A en N-2a zijn dezelfde klas.<br>Je keuze geldt in alle wiskunde-apps.</p>';
+    if (beheerder) h += '<h3 style="margin-top:18px">Docenten</h3><div class="tw"><table id="mkDocenten"><thead><tr><th>Docent</th><th>Account</th><th>Klassen</th></tr></thead><tbody><tr><td colspan="3">Laden…</td></tr></tbody></table></div>';
+    kaart.innerHTML = h;
+    kaart.querySelectorAll('.mk-klas input').forEach(i => i.onchange = () => i.parentElement.classList.toggle('aan', i.checked));
+    kaart.querySelector('#mkErbij').onclick = () => {
+      const k = norm(kaart.querySelector('#mkNieuw').value); if (!k) return;
+      if (!alle.some(a => a.klas === k)) alle.push({klas: k, leerlingen: 0});
+      const nu = new Set([...kaart.querySelectorAll('.mk-klas input:checked')].map(i => i.value)); nu.add(k);
+      const oud = mijn; mijn = nu; teken(); mijn = oud;
+    };
+    const dicht = kaart.querySelector('#mkDicht'); if (dicht) dicht.onclick = () => { open = false; teken(); };
+    kaart.querySelector('#mkOpslaan').onclick = opslaan;
+    if (beheerder) docenten();
+  }
+
+  async function opslaan(){
+    const m = kaart.querySelector('#mkMelding');
+    const nu = new Set([...kaart.querySelectorAll('.mk-klas input:checked')].map(i => norm(i.value)).filter(Boolean));
+    const weg = [...mijn].filter(k => !nu.has(k)), erbij = [...nu].filter(k => !mijn.has(k));
+    m.style.color = ''; m.textContent = 'Opslaan…';
+    if (weg.length){ const {error} = await db.from('docent_klassen').delete().eq('email', mijnEmail).in('klas', weg); if (error){ m.style.color = 'var(--fout)'; m.textContent = 'Opslaan lukte niet: ' + error.message; return; } }
+    if (erbij.length){ const {error} = await db.from('docent_klassen').insert(erbij.map(klas => ({email: mijnEmail, klas}))); if (error){ m.style.color = 'var(--fout)'; m.textContent = 'Opslaan lukte niet: ' + error.message; return; } }
+    m.style.color = 'var(--goed)'; m.textContent = 'Opgeslagen. De resultaten worden opnieuw geladen…';
+    setTimeout(() => location.reload(), 700);
+  }
+
+  async function docenten(){
+    const {data, error} = await db.rpc('docenten_overzicht');
+    const tb = kaart.querySelector('#mkDocenten tbody'); if (!tb) return;
+    if (error){ tb.innerHTML = '<tr><td colspan="3">Laden mislukt: ' + e(error.message) + '</td></tr>'; return; }
+    tb.innerHTML = data.map(d => `<tr><td>${e(d.email)}${d.beheerder ? ' <span class="mk-pil">beheerder</span>' : ''}</td><td>${d.account ? 'ja' : '<span style="color:var(--fout)">nog niet aangemaakt</span>'}</td><td>${d.beheerder ? 'alle klassen' : d.klassen.length ? d.klassen.map(k => '<span class="mk-pil">' + e(k) + '</span>').join('') : '<span style="color:var(--zacht)">nog geen klassen gekozen</span>'}</td></tr>`).join('');
+  }
+
+  new MutationObserver(start).observe(dash, {attributes: true, attributeFilter: ['hidden']});
+  start();
+})();
+</script>
+<!-- MIJN KLASSEN: einde -->
+</body>
+</html>
