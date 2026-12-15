@@ -437,7 +437,7 @@ function leesVoor() { const m = missie(), st = huidigeStap(); spreek(m.verhaal.c
    ============================================================= */
 function gepakt() { const boete = 0;   // je raakt nooit munten kwijt als straf
   S.wanted = 0; Stad.zetWanted(0); updateHud(); bewaar(); return boete; }
-function ontsnapt() { S.wanted = Math.max(0, (S.wanted || 0) - 1); Stad.zetWanted(S.wanted); updateHud(); bewaar(); }
+function ontsnapt() { S.wanted = 0; Stad.zetWanted(0); /* politie gelost: alle sterren weg */ updateHud(); bewaar(); }
 function muntGepakt(n) { S.game.munten += n; S.game.verdiend += n; S.game.straat = (S.game.straat || 0) + n; updateHud(); bewaar(); }
 window.Spel = {
   staat: () => S, missie: () => (S ? missie() : null), gepakt, ontsnapt, munt: muntGepakt, garage: () => openGarage(), db,

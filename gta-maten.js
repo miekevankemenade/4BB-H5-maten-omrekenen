@@ -289,7 +289,7 @@ function tekenTank() {
       <button type="button" class="btn-sec" onclick="spreek((TQ.tekst||[]).concat([TQ.vraag]).join('. '))">🔊 Lees voor</button>
     </div>
     <div id="tankFeedback" class="feedback"></div>
-    <p class="klein" id="tankTeller" style="margin-top:8px">Goed in één keer: +${ENERGIE_GOED}% energie en +3 🪙 · na een hint of 2e poging: +${ENERGIE_LATER}% en +1 🪙 · vandaag ${t.goed} van ${t.gemaakt} goed</p>`;
+    <p class="klein" id="tankTeller" style="margin-top:8px">Goed antwoord = accu helemaal vol ⚡ (+3 🪙 als hij in één keer goed is) · vandaag ${t.goed} van ${t.gemaakt} goed</p>`;
   koppelInvoer("tq", controleerTank);
 }
 function tankVerder() {
@@ -304,12 +304,12 @@ function controleerTank() {
   tankPogingen++;
   const s = t.soort[q.sec] = t.soort[q.sec] || { gemaakt: 0, goed: 0, inEens: 0 };
   if (r.goed) {
-    const eersteKeer = tankPogingen === 1 && !tankHint, erbij = eersteKeer ? ENERGIE_GOED : ENERGIE_LATER;
+    const eersteKeer = tankPogingen === 1 && !tankHint, erbij = Math.max(0, Math.round(100 - (S.energie || 0)));   // goed antwoord = accu helemaal vol
     S.energie = Math.min(100, (S.energie || 0) + erbij);
     t.gemaakt++; t.goed++; s.gemaakt++; s.goed++; if (eersteKeer) { t.inEens++; s.inEens++; }
     logTank(q, v, true);
     const munt = vraagGemaakt(q.sec, eersteKeer, false);
-    fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed! +${erbij}% energie.</strong>${muntTekst(munt, false)}${berekeningBeloning((($("tqBer") || {}).value || "").trim())} ${esc(q.uitleg || "")}`;
+    fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed! Je accu is weer helemaal vol ⚡100%.</strong>${muntTekst(munt, false)}${berekeningBeloning((($("tqBer") || {}).value || "").trim())} ${esc(q.uitleg || "")}`;
     if (window.Stad) Stad.energieBijgewerkt(erbij);
     updateHud(); bewaar();
     const vol = S.energie >= 100;
