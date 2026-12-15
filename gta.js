@@ -285,6 +285,7 @@ function toonMissie() {
   Stad.nieuweMissie(); zetRekenmachine("rmPlekMissie");
   if (x.opgelost) { $("feedbackBox").className = "feedback goed"; $("feedbackBox").innerHTML = `✅ Deze missie heb je al gehaald (${x.punten} pt).`; }
   $("naMissie").style.display = x.opgelost ? "block" : "none";
+  if (!x.opgelost || $("naMissie").style.display === "block") openMissie();
 }
 function toonStappen() {
   const m = missie(), x = item(m.id), nu = x.opgelost ? -1 : x.stap;
@@ -299,12 +300,13 @@ function toonStap() {
   if (!st) { box.innerHTML = ""; return; }
   if (st.t === "rij") {
     box.innerHTML = `<div class="rij-doel"><span>🚗 Rijd naar</span><b>${esc(st.naam)}</b>${st.tijd ? `<i>⏱️ binnen ${st.tijd} seconden = +10 🪙 bonus</i>` : ""}</div>
-      <p class="klein" style="margin:6px 0 8px">Volg de paarse GPS-lijn en rijd de <b>gele cirkel</b> in. Daarna komt hier de volgende vraag.</p>`;
+      <p class="klein" style="margin:6px 0 8px">Volg de paarse GPS-lijn en rijd de <b>gele cirkel</b> in. Daarna komt hier de volgende vraag.</p><button type="button" class="btn-primary" style="width:auto; margin-left:6px" onclick="sluitMissie()">🚗 Rijden!</button>`;
   } else {
-    box.innerHTML = `<span class="eindterm-tag">${esc(ONDERWERP[st.q.sec] || "")}</span>${vraagBlokHtml(st.q)}${invoerHtml(st.q, "mq")}
+    box.innerHTML = `<span class="eindterm-tag">${esc(ONDERWERP[st.q.sec] || "")}</span>${vraagBlokHtml(st.q)}${invoerHtml(st.q, "mq")}<label class="ber-lab" for="mqBer">${BER_LABEL}</label><textarea id="mqBer" class="ber-in" placeholder="bijv. 3,5 × 1000 = 3500"></textarea>
       <button type="button" class="btn-primary" style="width:auto; margin-top:10px" onclick="controleerStap()">Controleer ✔</button>`;
     koppelInvoer("mq", controleerStap);
   }
+  if (st.t === "vraag") openMissie();
 }
 
 /* ---------------- een stap goed of fout ---------------- */
@@ -326,7 +328,11 @@ function controleerStap() {
   bewaarTijd();
   const eersteKeer = eersteKeerStap(x);
   poging(x, !!r.goed, antwTekst(st.q, v), r.cat);
-  if (r.goed) { const munt = vraagGemaakt(st.q.sec, eersteKeer, true); fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed!</strong>${muntTekst(munt, true)} ${esc(st.q.uitleg || "")}`; volgendeStap(); }
+  if (r.goed) {
+    const ber = (($("mqBer") || {}).value || "").trim(); if (ber) { x.berekeningen = x.berekeningen || []; x.berekeningen.push(ber.slice(0, 200)); }
+    const munt = vraagGemaakt(st.q.sec, eersteKeer, true), extra = berekeningBeloning(ber);
+    fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed!</strong>${muntTekst(munt, true)}${extra} ${esc(st.q.uitleg || "")}`; volgendeStap();
+  }
   else { fb.className = "feedback fout"; fb.innerHTML = foutGemaakt(`❌ <strong>${esc(r.bericht)}</strong>${x.pogingen.filter(p => !p.goed && p.stap === x.stap + 1).length >= 2 ? "<br>Gebruik de 💡 hint als je vastzit." : ""}`); }
   bewaar();
 }
@@ -351,6 +357,8 @@ function volgendeStap() {
   x.stap++; x.geopend = Date.now(); x.stapStart = Date.now();
   if (x.stap >= m.stappen.length) return missieGehaald();
   toonStappen(); toonStap(); Stad.ververs(); bewaar();
+  const st = huidigeStap();
+  if (st && st.t === "rij") setTimeout(() => { const s2 = huidigeStap(); if (s2 && s2.t === "rij" && $("modalMissie").classList.contains("open")) sluitMissie(); }, 1500);
 }
 function missieGehaald() {
   const m = missie(), x = item(m.id), fb = $("feedbackBox");
@@ -362,9 +370,10 @@ function missieGehaald() {
   S.game.reeks = fouten === 0 ? S.game.reeks + 1 : 0; S.game.beste = Math.max(S.game.beste, S.game.reeks);
   badges(m);
   fb.className = "feedback goed";
-  fb.innerHTML = `✅ <strong>Missie geslaagd!</strong> +${x.punten} punten · +${munt} 🪙 <span class="klein">(munten besteed je in 🏎️ Garage & Winkel)</span>`;
+  fb.innerHTML = `✅ <strong>Missie geslaagd!</strong> +${x.punten} punten · +${munt} 🪙 <span class="klein">(munten besteed je in de 🔧 Werkplaats)</span>`;
   toonStappen(); toonStap(); $("naMissie").style.display = "block";
   Stad.geslaagd(munt, m.nr); tekenTabs(); updateHud(); bewaar();
+  setTimeout(openMissie, 900);
 }
 function badges(m) {
   const g = S.game.badges, n = opgelostAantal();
@@ -426,7 +435,8 @@ function leesVoor() { const m = missie(), st = huidigeStap(); spreek(m.verhaal.c
 /* =============================================================
    KOPPELING MET DE 3D-STAD (gta3d.js)
    ============================================================= */
-function gepakt() { const boete = Math.min(15, S.game.munten); S.game.munten -= boete; S.wanted = 0; Stad.zetWanted(0); updateHud(); bewaar(); return boete; }
+function gepakt() { const boete = 0;   // je raakt nooit munten kwijt als straf
+  S.wanted = 0; Stad.zetWanted(0); updateHud(); bewaar(); return boete; }
 function ontsnapt() { S.wanted = Math.max(0, (S.wanted || 0) - 1); Stad.zetWanted(S.wanted); updateHud(); bewaar(); }
 function muntGepakt(n) { S.game.munten += n; S.game.verdiend += n; S.game.straat = (S.game.straat || 0) + n; updateHud(); bewaar(); }
 window.Spel = {
@@ -621,3 +631,30 @@ $("inNaam").addEventListener("input", () => { $("inNaam").style.borderColor = ""
   box.firstChild.onclick = () => { S = oud; S.game = Object.assign(nieuweStaat("", "", "b").game, S.game || {}); huidig = S.huidig || 0; naarSpel(); };
   $("loginMelding").before(box);
 })();
+
+/* =============================================================
+   POP-UP: de missie en de vragen verschijnen als pop-up boven de stad.
+   Het spel pauzeert zolang de pop-up open is. Klik op de missie linksboven
+   in de stad (of op 📋 Missie) om hem weer te openen.
+   ============================================================= */
+function openMissie() {
+  if (!S || $("schermSpel").classList.contains("hidden")) return;
+  zetRekenmachine("rmPlekMissie");
+  if (!$("modalMissie").classList.contains("open")) openModal("modalMissie");
+}
+function sluitMissie() { sluitModal("modalMissie"); }
+
+/* =============================================================
+   EXTRA MUNTEN VOOR JE BEREKENING: schrijf je berekening op (met een
+   getal en een rekenteken, bijv. 3,5 × 1000 = 3500) en je krijgt +2 🪙 extra
+   bij een goed antwoord.
+   ============================================================= */
+const BEREKENING_BONUS = 2;
+const berekeningOk = s => { s = String(s || ""); return /\d/.test(s) && /[x×*:\/+\-−=÷]/.test(s) && s.replace(/\s/g, "").length >= 3; };
+function berekeningBeloning(ber) {
+  if (!S || !berekeningOk(ber)) return "";
+  S.game.munten += BEREKENING_BONUS; S.game.verdiend += BEREKENING_BONUS; S.game.berekeningBonus = (S.game.berekeningBonus || 0) + 1;
+  updateHud();
+  return ` <span class="munt-erbij">+${BEREKENING_BONUS} 🪙 voor je berekening</span>`;
+}
+const BER_LABEL = `✍️ Je berekening <span class="ber-bonus">+${2} 🪙 extra als je hem opschrijft!</span>`;

@@ -17,3 +17,12 @@ Leerlingenlink: https://miekevankemenade.github.io/4BB-H5-maten-omrekenen/gta.ht
 - Resultaten op `docent.html` onder module "4BB H5 GTA Matenjacht".
 
 Bestanden: `gta.js` (missies, opslaan, toets), `gta-maten.js` (vragen en schema), `gta-garage.js`, `gta3d.js` (3D-stad), `config.js` (Supabase + spelregels).
+
+## Update 15 december
+- Groot spelscherm; missie en vragen verschijnen als **pop-up** (spel pauzeert). Klik op de missie linksboven of op 📋 Missie om hem te openen.
+- **Geen stoplichten** meer; tegen auto's aanrijden geeft geen straf; de **politie rijdt nooit tegen je aan**; je raakt **nooit munten kwijt** als straf (Busted = alleen terug naar het bureau).
+- Auto's rijden harder, **driften** (hard insturen of spatie) met **slipsporen** die blijven liggen.
+- **💰 Buit jatten**: breng de buit naar de werkplaats voor +15 🪙; klasgenoten kunnen de buit jatten (niet je munten).
+- **🔥 Schansen**: spring door de vuurring, maak de opdracht en krijg +50 🪙.
+- **🔧 Werkplaats**-knop in de stad (auto aanpassen met verdiende munten).
+- **✍️ Berekening opschrijven = +2 🪙 extra** bij een goed antwoord.

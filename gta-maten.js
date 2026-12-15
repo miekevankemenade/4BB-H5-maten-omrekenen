@@ -255,7 +255,7 @@ function vraagBlokHtml(q) {
    ============================================================= */
 const ENERGIE_GOED = 45, ENERGIE_LATER = 30;
 let TQ = null, tankPogingen = 0, tankHint = false, tankStart = 0, tankModus = "zelf", tankOpties = {};
-const TANK_VERPLICHT = m => m === "checkpoint";
+const TANK_VERPLICHT = m => m === "checkpoint" || m === "stunt";
 function tankStaat() {
   if (S.energie == null) S.energie = 100;
   if (!S.tank) S.tank = { gemaakt: 0, goed: 0, inEens: 0, fout: 0, soort: {}, log: [] };
@@ -269,7 +269,7 @@ function openTank(modus, opties) {
   if (modus) { tankModus = modus; tankOpties = opties || {}; }
   tankStaat();
   TQ = maakVraag(tankSec(), Math.random, N() === "k"); tankPogingen = 0; tankHint = false; tankStart = Date.now();
-  $("tankTitel").textContent = { leeg: "⚡ Energie op! Laad je auto op", zelf: "⚡ Oplaadstation", checkpoint: "🏁 Checkpoint! Los de vraag op" }[tankModus] || "⚡ Oplaadstation";
+  $("tankTitel").textContent = { leeg: "⚡ Energie op! Laad je auto op", zelf: "⚡ Oplaadstation", checkpoint: "🏁 Checkpoint! Los de vraag op", stunt: "🔥 STUNT! Los de vraag op voor +50 🪙" }[tankModus] || "⚡ Oplaadstation";
   const vast = TANK_VERPLICHT(tankModus);
   $("tankSluit").style.display = vast ? "none" : ""; $("modalTank").dataset.vast = vast ? "1" : "";
   tekenTank(); zetRekenmachine("rmPlekTank"); openModal("modalTank");
@@ -282,6 +282,7 @@ function tekenTank() {
     <span class="eindterm-tag">${esc(ONDERWERP[q.sec])}</span>
     ${vraagBlokHtml(q)}
     ${invoerHtml(q, "tq")}
+    <label class="ber-lab" for="tqBer">${BER_LABEL}</label><textarea id="tqBer" class="ber-in" placeholder="bijv. 3,5 × 1000 = 3500"></textarea>
     <div class="hulp-balk" style="margin-top:12px">
       <button type="button" class="btn-primary" style="width:auto" onclick="controleerTank()">⚡ Opladen!</button>
       <button type="button" class="btn-sec" onclick="tankHintGeven()">💡 Hint</button>
@@ -308,7 +309,7 @@ function controleerTank() {
     t.gemaakt++; t.goed++; s.gemaakt++; s.goed++; if (eersteKeer) { t.inEens++; s.inEens++; }
     logTank(q, v, true);
     const munt = vraagGemaakt(q.sec, eersteKeer, false);
-    fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed! +${erbij}% energie.</strong>${muntTekst(munt, false)} ${esc(q.uitleg || "")}`;
+    fb.className = "feedback goed"; fb.innerHTML = `✅ <strong>Goed! +${erbij}% energie.</strong>${muntTekst(munt, false)}${berekeningBeloning((($("tqBer") || {}).value || "").trim())} ${esc(q.uitleg || "")}`;
     if (window.Stad) Stad.energieBijgewerkt(erbij);
     updateHud(); bewaar();
     const vol = S.energie >= 100;
