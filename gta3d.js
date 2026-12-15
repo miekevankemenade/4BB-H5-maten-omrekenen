@@ -146,6 +146,7 @@ const hudHtml = `
   <button type="button" id="h3dToeter" title="Toeter (H)">📯</button>
   <button type="button" id="h3dNitro" title="Nitro! (Shift)" style="display:none">🔥</button>
   <button type="button" id="h3dPijlKnop" title="Pijltje boven je auto aan/uit (P)">🧭</button>
+  <button type="button" id="h3dMini" title="Mini-game: extra energie">🎮</button>
   <button type="button" id="h3dWerk" title="Werkplaats: pas je auto aan met je munten">🔧</button>
   <button type="button" id="h3dTank" title="Opladen: maak een vraag (E)">⚡</button>
   <button type="button" id="h3dKaartKnop" title="Grote kaart (K)">🗺️</button>
@@ -1226,7 +1227,7 @@ function updateSpeler(dt) {
     const recht = Math.round(speler.h / (Math.PI / 2)) * (Math.PI / 2), af = hoekVerschil(recht, speler.h);
     if (Math.abs(af) < 0.45) speler.h += af * Math.min(1, dt * 3);
   }
-  const fx = Math.sin(speler.h), fz = Math.cos(speler.h), grip = handrem ? 1.1 : (stuur && !autopiloot && Math.abs(speler.v) > 20 ? 3.2 : 7);   // hard insturen = driften, handrem (spatie) = flink driften
+  const fx = Math.sin(speler.h), fz = Math.cos(speler.h), grip = handrem ? 1.1 : (stuur && !autopiloot && Math.abs(speler.v) > 20 ? 3.2 : 7) * (1 - Math.min(0.4, weerNu.regen * 0.3));   // hard insturen = driften, handrem (spatie) = flink driften
   if (nitroTijd > 0 && speler.v > 0) speler.v = Math.min(max, speler.v + 18 * dt);
   speler.vx += (fx * speler.v - speler.vx) * Math.min(1, grip * dt);
   speler.vz += (fz * speler.v - speler.vz) * Math.min(1, grip * dt);
@@ -1289,6 +1290,7 @@ let overtredingWacht = 0, flitsWacht = 0, politieGemeld = false;
 const STRAF_SEC = 5;
 let strafTijd = 0, strafEind = 0, strafWacht = 0, strafReden = "", inKruispunt = null;
 function straf(reden) {
+  return;   // geen tijdstraf meer: botsen en aanrijden geven nooit strafseconden
   if (!REGELS.straf) return;
   if (strafTijd > 0 || strafWacht > 0 || autopiloot) return;
   strafTijd = STRAF_SEC; strafEind = performance.now() + STRAF_SEC * 1000; strafReden = reden; speler.v = speler.vx = speler.vz = 0; keys = {};
@@ -1722,22 +1724,62 @@ function updateHud() {
   H("h3dSnel").innerHTML = `${Math.round(Math.abs(speler.v) * 3.6)} <small>KM/U</small>`;
   H("h3dGeld").textContent = "🪙 " + (S ? S.game.munten : 0);
   H("h3dSter").innerHTML = wanted ? `<b>${"★".repeat(wanted)}</b><i>${"★".repeat(5 - wanted)}</i>` : "";
-  H("h3dWijk").textContent = THEMA[wijkVan(speler.x, speler.z)].naam;
+  H("h3dWijk").textContent = THEMA[wijkVan(speler.x, speler.z)].naam + " · " + WEERTYPES[weerI].naam;
   if (window.Spel && Spel.hudTekst) H("h3dMissie").innerHTML = Spel.hudTekst() + '<i class="h3d-klik">📋 klik voor de missie</i>';
   H("h3dHier").style.display = spelDoel() && !REGELS.autoMarker ? "" : "none";
   tekenMinikaart();
 }
 const kTmp = new THREE.Color(), vTmp = new THREE.Vector3();
 let nachtNu = 0;
+/* =============================================================
+   HET WEER verandert steeds: zon, bewolkt, regen, mist en onweer.
+   Bij regen is de weg glad: je auto glijdt makkelijker (driften!).
+   ============================================================= */
+const WEERTYPES = [
+  { naam: "☀️ Zonnig", regen: 0, mist: 1, donker: 0, onweer: false },
+  { naam: "⛅ Bewolkt", regen: 0, mist: 0.8, donker: 0.25, onweer: false },
+  { naam: "🌧️ Regen", regen: 1, mist: 0.55, donker: 0.45, onweer: false },
+  { naam: "🌫️ Mist", regen: 0, mist: 0.28, donker: 0.3, onweer: false },
+  { naam: "⛈️ Onweer", regen: 1.5, mist: 0.5, donker: 0.65, onweer: true }
+];
+let weerI = 0, weerTimer = 70, regenMesh = null, bliksemTimer = 6;
+const weerNu = { regen: 0, mist: 1, donker: 0 };
+function maakRegen() {
+  const n = 1400, pos = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) { const x = tussen(-60, 60), y = tussen(0, 40), z = tussen(-60, 60); pos.set([x, y, z, x - 0.15, y - 1.1, z], i * 6); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  regenMesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xb8d0ff, transparent: true, opacity: 0, depthWrite: false }));
+  regenMesh.frustumCulled = false; scene.add(regenMesh);
+}
+function updateWeer(dt) {
+  if (!regenMesh) return;
+  weerTimer -= dt;
+  if (weerTimer <= 0) {
+    let n; do { n = Math.floor(rnd() * WEERTYPES.length); } while (n === weerI);
+    weerI = n; weerTimer = tussen(60, 110); toast("Het weer verandert: " + WEERTYPES[weerI].naam + (WEERTYPES[weerI].regen ? " · de weg is glad!" : ""), 2600);
+  }
+  const w = WEERTYPES[weerI], f = Math.min(1, dt * 0.25);
+  weerNu.regen += (w.regen - weerNu.regen) * f; weerNu.mist += (w.mist - weerNu.mist) * f; weerNu.donker += (w.donker - weerNu.donker) * f;
+  regenMesh.material.opacity = Math.min(0.65, weerNu.regen * 0.5);
+  regenMesh.visible = weerNu.regen > 0.03;
+  if (regenMesh.visible) {
+    regenMesh.position.set(camera.position.x, camera.position.y - 20, camera.position.z);
+    const p = regenMesh.geometry.attributes.position.array, val = 38 * dt;
+    for (let i = 0; i < p.length; i += 6) { p[i + 1] -= val; p[i + 4] -= val; if (p[i + 4] < 0) { p[i + 1] += 40; p[i + 4] += 40; } }
+    regenMesh.geometry.attributes.position.needsUpdate = true;
+  }
+  if (w.onweer) { bliksemTimer -= dt; if (bliksemTimer <= 0) { bliksemTimer = tussen(5, 12); flits(); setTimeout(() => Geluid.botsing(14), 600); } }
+}
 function updateThema(dt) {
   const w = wijkVan(speler.x, speler.z), t = THEMA[w], f = Math.min(1, dt * 0.7), u = lucht.material.uniforms;
   u.top.value.lerp(kTmp.setHex(t.top), f); u.hor.value.lerp(kTmp.setHex(t.hor), f); u.bodem.value.lerp(kTmp.setHex(t.bodem), f);
   u.zonDir.value.lerp(vTmp.set(...t.zon).normalize(), f); u.zonKl.value.lerp(kTmp.setHex(t.zonKl), f);
-  scene.fog.color.lerp(LIN(t.mist), f);
-  zon.intensity += (t.zonI - zon.intensity) * f; zon.color.lerp(LIN(t.zonKl), f); hemi.intensity += (t.hemi - hemi.intensity) * f;
+  scene.fog.color.lerp(LIN(t.mist), f).lerp(kTmp.setHex(0x6f7780), weerNu.donker * f * 0.9);
+  scene.fog.far += ((HOOG ? 420 : 300) * weerNu.mist - scene.fog.far) * f; scene.fog.near = Math.min(120, scene.fog.far * 0.3);
+  zon.intensity += (t.zonI * (1 - weerNu.donker * 0.8) - zon.intensity) * f; zon.color.lerp(LIN(t.zonKl), f); hemi.intensity += (t.hemi - hemi.intensity) * f;
   nachtNu += (t.nacht - nachtNu) * f;
   sterren.material.opacity += (t.sterren - sterren.material.opacity) * f;
-  renderer.toneMappingExposure += (t.bloot - renderer.toneMappingExposure) * f;
+  renderer.toneMappingExposure += (t.bloot * (1 - weerNu.donker * 0.35) - renderer.toneMappingExposure) * f;
   GEVELMATS.forEach(m => m.emissiveIntensity = nachtNu * 0.75);
   NACHTMATS.forEach(m => m.emissiveIntensity = 0.12 + nachtNu * 0.9);
   MAT.vlek.opacity = nachtNu * 0.75;
@@ -1965,7 +2007,7 @@ function wisselRadio() { Geluid.init(); Geluid.radioZet(!Geluid.radio); H("h3dRa
 function wisselBord() { const e = H("h3dBord"); e.style.display = e.style.display === "block" ? "none" : "block"; tekenBord(); }
 function volledig() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (box.requestFullscreen) box.requestFullscreen().catch(() => {}); }
 H("h3dCam").onclick = wisselCamera; H("h3dGeluid").onclick = wisselGeluid; H("h3dRadio").onclick = wisselRadio;
-H("h3dHier").onclick = () => hierIsHet(); H("h3dWerk").onclick = () => { keys = {}; if (window.Spel && Spel.garage) Spel.garage(); }; H("h3dMissie").onclick = () => { keys = {}; if (window.openMissie) window.openMissie(); }; H("h3dPijlKnop").onclick = wisselPijl; H("h3dNitro").onclick = nitro; zetPijlKnop(); H("h3dToeter").onclick = toeter; H("h3dKaartKnop").onclick = () => { keys = {}; openStadkaart(); }; H("h3dKaart").onclick = () => { keys = {}; openStadkaart(); }; H("h3dTank").onclick = () => { keys = {}; if (window.Spel && Spel.tanken) Spel.tanken(false); }; H("h3dScherm").onclick = volledig; H("h3dKlas").onclick = wisselBord; H("h3dKwal").onclick = () => zetKwaliteit(!HOOG);
+H("h3dHier").onclick = () => hierIsHet(); H("h3dMini").onclick = () => { keys = {}; if (window.openMini) window.openMini(); }; H("h3dWerk").onclick = () => { keys = {}; if (window.Spel && Spel.garage) Spel.garage(); }; H("h3dMissie").onclick = () => { keys = {}; if (window.openMissie) window.openMissie(); }; H("h3dPijlKnop").onclick = wisselPijl; H("h3dNitro").onclick = nitro; zetPijlKnop(); H("h3dToeter").onclick = toeter; H("h3dKaartKnop").onclick = () => { keys = {}; openStadkaart(); }; H("h3dKaart").onclick = () => { keys = {}; openStadkaart(); }; H("h3dTank").onclick = () => { keys = {}; if (window.Spel && Spel.tanken) Spel.tanken(false); }; H("h3dScherm").onclick = volledig; H("h3dKlas").onclick = wisselBord; H("h3dKwal").onclick = () => zetKwaliteit(!HOOG);
 H("h3dGeluid").textContent = Geluid.aan ? "🔊" : "🔇"; H("h3dKwal").textContent = HOOG ? "HOOG" : "LAAG";
 const ray = new THREE.Raycaster(), muis = new THREE.Vector2(), vloer = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 cv.addEventListener("pointerdown", e => {
@@ -2005,7 +2047,7 @@ function lus(nu) {
     checkSnelheid(dt);
   }
   updateSamen(dt);
-  updateThema(dt); updateCamera(dt);
+  updateThema(dt); updateWeer(dt); updateCamera(dt);
   if (++frame % 3 === 0) { updateHud(); updateNav(); const en = window.Spel && Spel.energie ? Spel.energie() : 100; H("h3dEBalk").style.width = en + "%"; H("h3dEnergie").classList.toggle("laag", en < 20); }
   Geluid.update(pauze ? 0 : speler.v, gas, sirene, pauze ? 0 : drift * Math.min(1, Math.abs(speler.v) / 10), !pauze);
   renderer.render(scene, camera);
@@ -2050,7 +2092,7 @@ function bouw() {
   const pg = new THREE.ConeGeometry(0.75, 2.2, 3); pg.rotateX(Math.PI / 2);
   pijl = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: 0xA35EC9 })); scene.add(pijl);
   maakCheckpoint();
-  maakVerkeer(24); maakMensen(70); maakMuntjes(60); maakBuit(); maakSchansen(); maakRook(); maakEffecten();
+  maakVerkeer(24); maakMensen(70); maakMuntjes(60); maakBuit(); maakSchansen(); maakRook(); maakRegen(); maakEffecten();
   maakOmgeving();
   zetKwaliteit(HOOG, true);
   grootte();
@@ -2092,6 +2134,7 @@ window.Stad = {
   get politieAfstand() { return politie.concat(patrouilles).map(c => Math.round(Math.hypot(c.x - speler.x, c.z - speler.z))); },
   toast(tekst) { toast(tekst, 2200); },
   toeter() { toeter(); },
+  weerTest(n) { weerI = n; weerTimer = 999; },
   strafTest(reden) { strafWacht = 0; straf(reden || "test"); },
   get autoSnelheid() { return speler.max || 24; },
   loslaten() { keys = {}; },
