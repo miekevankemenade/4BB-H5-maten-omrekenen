@@ -1878,6 +1878,15 @@ function staOp() { const p = persoon; if (!p) return; p.lig = false; if (p.handd
 
 /* ---------- 🚗 auto roepen (J): je auto komt op de weg naast je staan ---------- */
 let roepWacht = 0;
+/* te voet: groene route van jou naar je auto, die steeds opnieuw wordt berekend */
+let voetRoute = [], voetRouteTijd = 0;
+function updateVoetRoute(dt) {
+  voetRouteTijd -= dt; if (!teVoet || !persoon) { voetRoute = []; return; }
+  if (voetRouteTijd > 0) return; voetRouteTijd = 0.4;
+  if (Math.hypot(speler.x - persoon.x, speler.z - persoon.z) < 6) { voetRoute = [{ x: speler.x, z: speler.z }]; return; }
+  const w = naarWeg(klem(persoon.x, -280, 280), klem(persoon.z, -280, 280)), stuk = Math.hypot(w.x - persoon.x, w.z - persoon.z) > 1.5 ? [w] : [];
+  voetRoute = stuk.concat(pad(w, speler, null));
+}
 function roepAuto() {
   if (!teVoet || !persoon) { toast("🚗 Je zit al in je auto.", 1500); return; }
   if (cel) { toast("🔒 Vanuit de cel kun je je auto niet roepen.", 1600); return; }
@@ -1931,6 +1940,7 @@ function updateOpdrachtBorden() {
 }
 H("h3dOpdracht").onclick = () => { keys = {}; naarOpdracht(); };
 function updatePlekken(dt) {
+  updateVoetRoute(dt);
   updateOpdrachtBorden();
   zoneWacht -= dt; roepWacht -= dt; updateGestolen(dt); updateCel(dt);
   updateStadion(dt); updateTankstation(dt); updateStrand(dt); updateApenjungle(dt);
@@ -2489,7 +2499,11 @@ function tekenMinikaart() {
   mg.translate(cx, cy); mg.rotate(Math.PI + F.h); mg.scale(zoom, zoom); mg.translate(-F.x, -F.z);
   mg.fillStyle = "#e9d49a"; mg.fillRect(STRAND.zee, STRAND.z0, STRAND.x1 - STRAND.zee, STRAND.z1 - STRAND.z0);
   mg.drawImage(grondKaart, -HALF, -HALF, 2 * HALF, 2 * HALF);
-  if (route.length) {
+  if (teVoet && voetRoute.length) {
+    mg.lineJoin = mg.lineCap = "round"; mg.beginPath(); mg.moveTo(persoon.x, persoon.z); voetRoute.forEach(q => mg.lineTo(q.x, q.z));
+    mg.strokeStyle = "#000"; mg.lineWidth = 9 / zoom; mg.stroke(); mg.strokeStyle = "#39ff6a"; mg.lineWidth = 6 / zoom; mg.stroke();
+  }
+  if (route.length && !teVoet) {
     mg.lineJoin = mg.lineCap = "round"; mg.beginPath(); mg.moveTo(speler.x, speler.z); route.forEach(p => mg.lineTo(p.x, p.z));
     mg.strokeStyle = "#000"; mg.lineWidth = 9 / zoom; mg.stroke(); mg.strokeStyle = "#C27BEA"; mg.lineWidth = 6 / zoom; mg.stroke();
   }
@@ -2606,7 +2620,11 @@ function tekenStadkaart() {
   g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText(sc.ey ? `y (${sc.ey})` : "y", px(WX(0)) + 10, pz(WZ(8) - 16));
   g.fillStyle = "#F0C000"; g.textAlign = "right"; g.textBaseline = "top"; g.fillText("O", px(WX(0)) - 9, pz(WZ(0)) + 10);
   }
-  if (route.length) {
+  if (teVoet && voetRoute.length) {
+    g.lineJoin = g.lineCap = "round"; g.beginPath(); g.moveTo(px(persoon.x), pz(persoon.z)); voetRoute.forEach(q => g.lineTo(px(q.x), pz(q.z)));
+    g.strokeStyle = "#000"; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#39ff6a"; g.lineWidth = 6; g.stroke();
+  }
+  if (route.length && !teVoet) {
     g.lineJoin = g.lineCap = "round"; g.beginPath(); g.moveTo(px(speler.x), pz(speler.z)); route.forEach(p => g.lineTo(px(p.x), pz(p.z)));
     g.strokeStyle = "#000"; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#C27BEA"; g.lineWidth = 6; g.stroke();
   }
@@ -2625,10 +2643,11 @@ function tekenStadkaart() {
   const dd = spelDoel(); if (dd && dd.toon) { stip(WX(dd.x), WZ(dd.y), dd.kleur ? hexCss(dd.kleur) : "#A35EC9", dd.label || "?"); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(px(WX(dd.x)), pz(WZ(dd.y)), 17, 0, 7); g.stroke(); }
   Samen.peers.forEach(p => { if (p.auto) stip(p.rx, p.rz, "#fff", (p.info.n || "?")[0], 8); });
   politie.concat(patrouilles).forEach(c2 => stip(c2.x, c2.z, c2.patrouille && !wanted ? "#2a6bff" : "#e2342a", null, 6));
-  g.save(); g.translate(px(speler.x), pz(speler.z)); g.rotate(-speler.h + Math.PI);
+  if (teVoet && persoon) { g.fillStyle = "#39ff6a"; g.beginPath(); g.arc(px(speler.x), pz(speler.z), 11, 0, 7); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 2.5; g.stroke(); g.font = "14px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🚗", px(speler.x), pz(speler.z) + 1); g.fillStyle = "#fff"; g.font = "700 13px Oswald, 'Arial Narrow'"; g.textBaseline = "alphabetic"; g.fillText("JOUW AUTO", px(speler.x), pz(speler.z) - 15); }
+  const J = teVoet && persoon ? persoon : speler;
+  g.save(); g.translate(px(J.x), pz(J.z)); g.rotate(-J.h + Math.PI);
   g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 11); g.lineTo(0, 5); g.lineTo(-10, 11); g.closePath(); g.fill(); g.stroke(); g.restore();
-  g.fillStyle = "#fff"; g.font = "700 13px Oswald, 'Arial Narrow'"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(teVoet ? "🚗 AUTO" : "JIJ", px(speler.x), pz(speler.z) - 18);
-  if (teVoet && persoon) { g.fillStyle = "#39ff6a"; g.beginPath(); g.arc(px(persoon.x), pz(persoon.z), 8, 0, 7); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 2.5; g.stroke(); g.fillStyle = "#fff"; g.font = "700 14px Oswald, 'Arial Narrow'"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText("JIJ 🚶", px(persoon.x), pz(persoon.z) - 12); }
+  g.fillStyle = "#fff"; g.font = "700 13px Oswald, 'Arial Narrow'"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(teVoet ? "JIJ 🚶" : "JIJ", px(J.x), pz(J.z) - 18);
 }
 H("grootKaart").addEventListener("pointerdown", e => {
   const c = H("grootKaart"), b = c.getBoundingClientRect(), s = c.width / (2 * HALF + 70);
