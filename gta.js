@@ -581,7 +581,7 @@ async function toetsNaarDocent() {
    EXPORT VOOR FORMS
    ============================================================= */
 function exportTekst() {
-  const regels = [`GTA Matenjacht – ${MODULE}`, `Leerling: ${S.naam}`, `Klas: ${S.klas || "-"}`, `Klas: 4 Basis (4BB)`,
+  const regels = [`GTW Matenjacht (Grand Theft Wiskunde) – ${MODULE}`, `Leerling: ${S.naam}`, `Klas: ${S.klas || "-"}`, `Klas: 4 Basis (4BB)`,
     `Code: ${S.code || "-"}`, `Datum: ${new Date().toLocaleString("nl-NL")}`, "",
     `Vragen gemaakt: ${vragenAantal()} van ${VRAGEN_DOEL} (${(S.vragen && S.vragen.inEens) || 0} in één keer goed)`,
     `Missies gehaald: ${opgelostAantal()} van 20${S.bonus ? ` · bonusmissies: ${MISSIES.filter(m => m.wijk === BONUS && S.items[m.id] && S.items[m.id].opgelost).length}` : ""}`,
