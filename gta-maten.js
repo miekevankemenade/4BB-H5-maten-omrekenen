@@ -269,7 +269,7 @@ function openTank(modus, opties) {
   if (modus) { tankModus = modus; tankOpties = opties || {}; }
   tankStaat();
   TQ = maakVraag(tankSec(), Math.random, N() === "k"); tankPogingen = 0; tankHint = false; tankStart = Date.now();
-  $("tankTitel").textContent = { leeg: "⚡ Energie op! Laad je auto op", zelf: "⚡ Oplaadstation", checkpoint: "🏁 Checkpoint! Los de vraag op", stunt: "🔥 STUNT! Los de vraag op voor +50 🪙", aankoop: "🛍️ Reken deze vraag uit om te betalen" }[tankModus] || "⚡ Oplaadstation";
+  $("tankTitel").textContent = { leeg: "⚡ Energie op! Laad je auto op", zelf: "⚡ Oplaadstation", checkpoint: "🏁 Checkpoint! Los de vraag op", stunt: "🔥 STUNT! Los de vraag op voor +50 🪙", borg: "🚔 Borg betalen: reken dit uit en je bent vrij", aankoop: "🛍️ Reken deze vraag uit om te betalen" }[tankModus] || "⚡ Oplaadstation";
   const vast = TANK_VERPLICHT(tankModus);
   $("tankSluit").style.display = vast ? "none" : ""; $("modalTank").dataset.vast = vast ? "1" : "";
   tekenTank(); zetRekenmachine("rmPlekTank"); openModal("modalTank");
