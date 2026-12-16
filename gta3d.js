@@ -917,7 +917,11 @@ function updateMensen(dt) {
 /* GTA-regels (4BB): een voetganger die je raakt, vliegt omver, blijft even liggen en staat weer op.
    Ziet de politie het? Dan krijg je een Wanted-ster. */
 function omverCheck(p, dm, dt, px, pz) {
-  if (!p.om && dm < 2.8 && Math.abs(speler.v) > 5) {
+  // alleen omver als de voetganger echt tegen de auto aan komt (binnen de vorm van de auto, aan de kant waar je heen rijdt)
+  const tp = TYPES[speler.type] || TYPES.hatch, fx = Math.sin(speler.h), fz = Math.cos(speler.h), dx = px - speler.x, dz = pz - speler.z;
+  const voor = dx * fx + dz * fz, zij = Math.abs(dx * fz - dz * fx), richting = speler.v >= 0 ? voor : -voor;
+  const geraakt = zij < tp.W / 2 + 0.25 && Math.abs(voor) < tp.L / 2 + 0.35 && richting > tp.L / 2 - 0.9;
+  if (!p.om && geraakt && Math.abs(speler.v) > 5) {
     const v = Math.abs(speler.v), n = dm || 1;
     p.om = 3.2; p.oy = 0; p.vy = 4 + v * 0.25; p.vxo = (px - speler.x) / n * v * 0.5 + speler.vx * 0.35; p.vzo = (pz - speler.z) / n * v * 0.5 + speler.vz * 0.35;
     Geluid.botsing(Math.min(14, v)); Geluid.he(); speler.v *= 0.9;
